@@ -490,33 +490,6 @@ body {
   width: 100%;
 }
 
-.bank-distribution-value {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 10px;
-  background: var(--ant-color-fill-quaternary);
-  border: 1px solid var(--ant-color-border-secondary);
-  border-radius: 8px;
-  white-space: nowrap;
-}
-
-.bank-distribution-value-icon {
-  display: inline-flex;
-  color: var(--ant-color-primary);
-  font-size: 13px;
-}
-
-.bank-distribution-value-success .bank-distribution-value-icon {
-  color: var(--ant-color-success);
-}
-
-.bank-distribution-value-success {
-  background: var(--ant-color-success-bg);
-  border-color: var(--ant-color-success-border);
-}
-
 .bank-distribution-table .ant-table-thead > tr > th {
   height: 48px;
   padding: 12px 10px;
@@ -542,65 +515,6 @@ body {
 .bank-distribution-table .ant-table-bordered .ant-table-tbody > tr > td,
 .bank-distribution-table .ant-table-bordered .ant-table-thead > tr > th {
   border-inline-end-color: var(--ant-color-border-secondary);
-}
-
-.bank-open-payment-number {
-  color: var(--ant-color-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.bank-distribution-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  margin-inline-start: auto;
-  min-width: 0;
-  max-width: none;
-}
-
-.bank-distribution-info.ant-alert {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  width: max-content;
-  min-width: 0;
-  min-height: 24px;
-  padding: 2px 8px;
-  border: 0;
-  background: var(--ant-color-info-bg);
-  border-radius: 6px;
-}
-
-.bank-distribution-info .ant-alert-icon {
-  margin-inline-end: 6px;
-  font-size: 13px;
-}
-
-.bank-distribution-info .ant-alert-message {
-  display: block;
-  color: var(--ant-color-text-secondary);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.bank-distribution-info .ant-alert-section {
-  min-width: 0;
-}
-
-.bank-auto-distribution-button {
-  height: 32px;
-  color: var(--ant-color-primary);
-  background: var(--ant-color-primary-bg);
-  border-color: var(--ant-color-primary-border);
-  box-shadow: none;
-}
-
-.bank-auto-distribution-button:hover {
-  color: var(--ant-color-primary-active) !important;
-  background: var(--ant-color-primary-bg-hover) !important;
-  border-color: var(--ant-color-primary-border-hover) !important;
 }
 
 .bank-distribution-table .ant-form-item-explain-error {
@@ -889,37 +803,6 @@ body {
 
 .saved-counterparty-payment {
   margin-bottom: 16px;
-}
-
-@media (max-width: 900px) {
-  .bank-form-section .ant-card-head:has(.bank-distribution-actions) .ant-card-head-wrapper {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding-block: 12px;
-  }
-
-  .bank-form-section .ant-card-head:has(.bank-distribution-actions) .ant-card-extra {
-    width: 100%;
-    margin-inline-start: 0;
-  }
-
-  .bank-distribution-actions {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    margin-inline-start: 0;
-  }
-
-  .bank-distribution-info.ant-alert {
-    width: 100%;
-    flex: 1 1 100%;
-  }
-
-  .bank-distribution-info .ant-alert-message {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
 }
 
 button,

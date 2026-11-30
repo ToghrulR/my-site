@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent as ReactDragEvent } from 'react'
 import type { ReactNode } from 'react'
 import {
@@ -132,7 +132,14 @@ interface DistributionRowForm {
   payment?: number
   debtVat?: number
   vatPayment?: number
-  selected?: boolean
+}
+
+interface DocumentSource {
+  contracts: { value: string; label: string; payer?: string }[]
+  invoices: { value: string; label: string; contract: string; debt: number; debtVat: number }[]
+  invoiceLabel: string
+  invoiceAriaName: string
+  description: string
 }
 
 interface InboundRecord {
@@ -348,10 +355,6 @@ function ReadOnlyData({ label, value, icon }: { label: string; value?: string | 
   </Form.Item>
 }
 
-function DistributionValue({ value, icon, tone = 'default' }: { value: number; icon: ReactNode; tone?: 'default' | 'success' }) {
-  return <div className={`bank-distribution-value bank-distribution-value-${tone}`} aria-label={`${value.toLocaleString('az-AZ', { minimumFractionDigits: 2 })} AZN`}><span className="bank-distribution-value-icon">{icon}</span><Text strong>{value.toLocaleString('az-AZ', { minimumFractionDigits: 2 })}</Text><Text type="secondary">AZN</Text></div>
-}
-
 type AmountDetail = { label: string; value: number }
 
 const formatAmount = (value: number) => value.toLocaleString('az-AZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -372,20 +375,28 @@ const supplierRefundPayers = [
   { value: 'Caspian Təchizat MMC', label: 'Caspian Təchizat MMC', tin: '1403567803' },
 ]
 
-const supplierRefundOpenPayments = [
-  { value: 'OP-2026-000125', label: 'OP-2026-000125', date: '10.08.2026', debt: 3000 },
-  { value: 'OP-2026-000142', label: 'OP-2026-000142', date: '25.08.2026', debt: 4000 },
-  { value: 'OP-2026-000150', label: 'OP-2026-000150', date: '05.09.2026', debt: 6000 },
+const supplierRefundContracts = [
+  { value: 'supplier-contract-001', label: 'T-2026/015', payer: 'Bakı Tikinti MMC' },
+  { value: 'supplier-contract-002', label: 'T-2026/016', payer: 'Azərİnşaat MMC' },
+  { value: 'supplier-contract-003', label: 'T-2026/017', payer: 'Caspian Təchizat MMC' },
+]
+
+const supplierRefundAdvanceDocuments = [
+  { value: 'OP-2026-000125', label: 'OP-2026-000125', contract: 'supplier-contract-001', debt: 3000, debtVat: 540 },
+  { value: 'OP-2026-000142', label: 'OP-2026-000142', contract: 'supplier-contract-002', debt: 4000, debtVat: 720 },
+  { value: 'OP-2026-000150', label: 'OP-2026-000150', contract: 'supplier-contract-003', debt: 6000, debtVat: 1080 },
 ]
 
 const supplierRefundReturnDocuments = [
-  { value: 'GQ-2026-000018', label: 'GQ-2026-000018', date: '12.09.2026', debt: 2500 },
-  { value: 'GQ-2026-000024', label: 'GQ-2026-000024', date: '18.09.2026', debt: 3500 },
+  { value: 'GQ-2026-000018', label: 'GQ-2026-000018', contract: 'supplier-contract-001', debt: 2500, debtVat: 450 },
+  { value: 'GQ-2026-000024', label: 'GQ-2026-000024', contract: 'supplier-contract-003', debt: 3500, debtVat: 630 },
 ]
 
-const initialDistributionRows = (type: InboundType, refundType?: string): DistributionRowForm[] => type === 'supplierRefund'
-  ? (refundType === 'goods-service-return' ? supplierRefundReturnDocuments : supplierRefundOpenPayments).map((payment) => ({ invoice: payment.value, date: payment.date, debt: payment.debt, payment: 0, selected: true }))
-  : [{ payment: 0, vatPayment: 0 }]
+const supplierRefundSource = (refundType?: string): DocumentSource => refundType === 'goods-service-return'
+  ? { contracts: supplierRefundContracts, invoices: supplierRefundReturnDocuments, invoiceLabel: 'Geri qaytarılma sənədi', invoiceAriaName: 'geri qaytarılma sənədi', description: 'Geri ödənişi geri qaytarılma sənədinə bağlayın.' }
+  : { contracts: supplierRefundContracts, invoices: supplierRefundAdvanceDocuments, invoiceLabel: 'İlkin ödəniş', invoiceAriaName: 'ilkin ödənişi', description: 'Geri ödənişi ilkin ödənişə bağlayın.' }
+
+const initialDistributionRows = (): DistributionRowForm[] => [{ payment: 0, vatPayment: 0 }]
 
 const inboundAccounts = [
   { value: 'AZ21NABZ00000000000000123450', label: 'AZ21NABZ00000000000000123450 · Kapital Bank ASC · AZN', bank: 'Kapital Bank ASC', currency: 'AZN' },
@@ -413,6 +424,8 @@ const inboundInvoices = [
   { value: 'invoice-004', label: 'HF-009817 · 4 200,00 AZN', contract: 'contract-003', debt: 4200, debtVat: 756 },
 ]
 
+const counterpartyDocumentSource: DocumentSource = { contracts: inboundContracts, invoices: inboundInvoices, invoiceLabel: 'Hesab-faktura', invoiceAriaName: 'hesab-fakturası', description: 'Ödənişi müqavilə və hesab-fakturaya bağlayın.' }
+
 const roundPayment = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100
 
 function PaymentSummary({ principal, vat, distributedPrincipal, distributedVat, currency, showProgress = true }: { principal: number; vat: number; distributedPrincipal: number; distributedVat: number; currency: string; showProgress?: boolean }) {
@@ -429,8 +442,8 @@ function PaymentSummary({ principal, vat, distributedPrincipal, distributedVat, 
   </Row>
 }
 
-function invoiceRowValues(invoiceValue: string, otherRows: DistributionRowForm[], currency: string, principal: number, vat: number): DistributionRowForm {
-  const invoice = inboundInvoices.find((item) => item.value === invoiceValue)
+function invoiceRowValues(source: DocumentSource, invoiceValue: string, otherRows: DistributionRowForm[], currency: string, principal: number, vat: number): DistributionRowForm {
+  const invoice = source.invoices.find((item) => item.value === invoiceValue)
   const otherPrincipal = otherRows.reduce((sum, row) => sum + Number(row.payment ?? 0), 0)
   const otherVat = otherRows.reduce((sum, row) => sum + Number(row.vatPayment ?? 0), 0)
   const rate = exchangeRatesByCurrency[currency] ?? 1
@@ -439,13 +452,13 @@ function invoiceRowValues(invoiceValue: string, otherRows: DistributionRowForm[]
   return { invoice: invoiceValue, debt, debtVat, payment: Math.max(0, Math.min(debt, roundPayment(principal - otherPrincipal))), vatPayment: Math.max(0, Math.min(debtVat, roundPayment(vat - otherVat))) }
 }
 
-function contractRowValues(contract: string, otherRows: DistributionRowForm[], currency: string, principal: number, vat: number): DistributionRowForm {
+function contractRowValues(source: DocumentSource, contract: string, otherRows: DistributionRowForm[], currency: string, principal: number, vat: number): DistributionRowForm {
   const cleared: DistributionRowForm = { contract, annex: undefined, invoice: undefined, debt: 0, debtVat: 0, payment: 0, vatPayment: 0 }
-  const openInvoices = inboundInvoices.filter((invoice) => invoice.contract === contract && !otherRows.some((row) => row.invoice === invoice.value))
-  return openInvoices.length === 1 ? { ...cleared, ...invoiceRowValues(openInvoices[0].value, otherRows, currency, principal, vat) } : cleared
+  const openInvoices = source.invoices.filter((invoice) => invoice.contract === contract && !otherRows.some((row) => row.invoice === invoice.value))
+  return openInvoices.length === 1 ? { ...cleared, ...invoiceRowValues(source, openInvoices[0].value, otherRows, currency, principal, vat) } : cleared
 }
 
-function DistributionPanel({ open, children, panelRef }: { open: boolean; children: ReactNode; panelRef: React.RefObject<HTMLDivElement | null> }) {
+function DistributionPanel({ id, open, children, panelRef }: { id: string; open: boolean; children: ReactNode; panelRef: React.RefObject<HTMLDivElement | null> }) {
   const contentRef = useRef<HTMLDivElement>(null)
   const initial = useRef(true)
 
@@ -508,18 +521,18 @@ function DistributionPanel({ open, children, panelRef }: { open: boolean; childr
     }
   }, [open, panelRef])
 
-  return <div id="counterparty-distribution-panel" ref={panelRef} className="payment-distribution-panel" inert={!open} aria-hidden={!open}>
+  return <div id={id} ref={panelRef} className="payment-distribution-panel" inert={!open} aria-hidden={!open}>
     <div ref={contentRef} className="payment-distribution-panel-content">{children}</div>
   </div>
 }
 
-function CounterpartyDocuments({ form, payer, currency, principal, vat }: { form: FormInstance<PaymentFormValues>; payer?: string; currency: string; principal: number; vat: number }) {
+function CounterpartyDocuments({ form, payer, currency, principal, vat, source, idPrefix }: { form: FormInstance<PaymentFormValues>; payer?: string; currency: string; principal: number; vat: number; source: DocumentSource; idPrefix: string }) {
   const rows: DistributionRowForm[] = Form.useWatch('distributionRows', { form, preserve: true }) ?? []
   const firstInvoice = rows[0]?.invoice
   const firstContract = rows[0]?.contract
   const firstDebt = Number(rows[0]?.debt ?? 0)
   const firstDebtVat = Number(rows[0]?.debtVat ?? 0)
-  const contracts = inboundContracts.filter((contract) => !payer || contract.payer === payer)
+  const contracts = source.contracts.filter((contract) => !payer || contract.payer === payer)
   const soleContract = contracts.length === 1 ? contracts[0].value : undefined
   const otherRowsOf = (index: number) => ((form.getFieldValue('distributionRows') ?? []) as DistributionRowForm[]).filter((_, rowIndex) => rowIndex !== index)
   const distributedPrincipal = roundPayment(rows.reduce((sum, row) => sum + Number(row.payment ?? 0), 0))
@@ -531,6 +544,7 @@ function CounterpartyDocuments({ form, payer, currency, principal, vat }: { form
   const multiple = Boolean(Form.useWatch('multipleDocuments', { form, preserve: true }))
   const previousMultiple = useRef(multiple)
   const panelRef = useRef<HTMLDivElement>(null)
+  const documentsRef = useRef<HTMLDivElement>(null)
   const switchRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -543,17 +557,17 @@ function CounterpartyDocuments({ form, payer, currency, principal, vat }: { form
 
   useEffect(() => {
     if (!payer || !soleContract || firstContract) return
-    form.setFieldValue(['distributionRows', 0], { ...form.getFieldValue(['distributionRows', 0]), ...contractRowValues(soleContract, [], currency, principal, vat) })
-  }, [currency, firstContract, form, payer, principal, soleContract, vat])
+    form.setFieldValue(['distributionRows', 0], { ...form.getFieldValue(['distributionRows', 0]), ...contractRowValues(source, soleContract, [], currency, principal, vat) })
+  }, [currency, firstContract, form, payer, principal, soleContract, source, vat])
 
   const contractField = (index: number, label?: string, mirror = false) => <Form.Item name={mirror ? undefined : [index, 'contract']} label={label} rules={mirror ? undefined : [{ required: true, message: 'Müqavilə seçin' }]}><Select value={mirror ? rows[index]?.contract : undefined} aria-label={`${index + 1}-ci sənədin müqaviləsi`} showSearch optionFilterProp="label" placeholder="Müqavilə seçin" options={contracts} onChange={(value: string) => {
     const current: DistributionRowForm = form.getFieldValue(['distributionRows', index]) ?? {}
-    form.setFieldValue(['distributionRows', index], { ...current, ...contractRowValues(value, otherRowsOf(index), currency, principal, vat) })
+    form.setFieldValue(['distributionRows', index], { ...current, ...contractRowValues(source, value, otherRowsOf(index), currency, principal, vat) })
   }} /></Form.Item>
   const annexField = (index: number, label?: string, mirror = false) => <Form.Item name={mirror ? undefined : [index, 'annex']} label={label}><Select value={mirror ? rows[index]?.annex : undefined} onChange={mirror ? (value) => form.setFieldValue(['distributionRows', index, 'annex'], value) : undefined} aria-label={`${index + 1}-ci sənədin əlavəsi`} allowClear placeholder="Əlavə seçin" options={[{ value: 'annex-001', label: 'ƏL-001' }, { value: 'annex-002', label: 'ƏL-002' }]} /></Form.Item>
-  const invoiceField = (index: number, label?: string, mirror = false) => <Form.Item name={mirror ? undefined : [index, 'invoice']} label={label} rules={mirror ? undefined : [{ required: true, message: 'Hesab-faktura seçin' }]}><Select value={mirror ? rows[index]?.invoice : undefined} aria-label={`${index + 1}-ci sənədin hesab-fakturası`} showSearch optionFilterProp="label" placeholder="Hesab-faktura seçin" options={inboundInvoices.filter((invoice) => invoice.contract === rows[index]?.contract && !rows.some((row, rowIndex) => rowIndex !== index && row.invoice === invoice.value))} onChange={(value: string) => {
+  const invoiceField = (index: number, label?: string, mirror = false) => <Form.Item name={mirror ? undefined : [index, 'invoice']} label={label} rules={mirror ? undefined : [{ required: true, message: `${source.invoiceLabel} seçin` }]}><Select value={mirror ? rows[index]?.invoice : undefined} aria-label={`${index + 1}-ci sənədin ${source.invoiceAriaName}`} showSearch optionFilterProp="label" placeholder={`${source.invoiceLabel} seçin`} options={source.invoices.filter((invoice) => invoice.contract === rows[index]?.contract && !rows.some((row, rowIndex) => rowIndex !== index && row.invoice === invoice.value))} onChange={(value: string) => {
     const current: DistributionRowForm = form.getFieldValue(['distributionRows', index]) ?? {}
-    form.setFieldValue(['distributionRows', index], { ...current, ...invoiceRowValues(value, otherRowsOf(index), currency, principal, vat) })
+    form.setFieldValue(['distributionRows', index], { ...current, ...invoiceRowValues(source, value, otherRowsOf(index), currency, principal, vat) })
   }} /></Form.Item>
   const paymentField = (index: number, name: 'payment' | 'vatPayment') => <Form.Item name={multiple ? [index, name] : undefined} rules={multiple ? [
     { required: true, message: 'Məbləği daxil edin' },
@@ -581,34 +595,36 @@ function CounterpartyDocuments({ form, payer, currency, principal, vat }: { form
   <Form.List name="distributionRows" rules={[{ validator: (_, value: DistributionRowForm[] | undefined) => value?.length ? Promise.resolve() : Promise.reject(new Error('Ən azı bir sənəd əlavə edin')) }]}>
     {(fields, { add, remove }, { errors }) => <Flex vertical gap={16}>
       {fields.map((field) => <Flex key={field.key} hidden><Form.Item name={[field.name, 'debt']} hidden><Input /></Form.Item><Form.Item name={[field.name, 'debtVat']} hidden><Input /></Form.Item></Flex>)}
-      <Card className="bank-form-section" title={<Flex align="center" gap={10}><span className="bank-form-section-icon bank-form-section-icon-documents"><FolderOpenOutlined /></span><div><Text strong>Sənədlə əlaqə</Text><Text type="secondary" className="bank-form-section-description">Ödənişi müqavilə və hesab-fakturaya bağlayın.</Text></div></Flex>}>
+      <DistributionPanel id={`${idPrefix}-documents-panel`} open={!multiple} panelRef={documentsRef}>
+      <Card className="bank-form-section" title={<Flex align="center" gap={10}><span className="bank-form-section-icon bank-form-section-icon-documents"><FolderOpenOutlined /></span><div><Text strong>Sənədlə əlaqə</Text><Text type="secondary" className="bank-form-section-description">{source.description}</Text></div></Flex>}>
         {fields.slice(0, 1).map((field) => <Row key={field.key} gutter={[12, 12]} align="middle">
-          <Col xs={24} sm={8}>{contractField(field.name, 'Müqavilə')}</Col>
-          <Col xs={24} sm={8}>{annexField(field.name, 'Əlavə')}</Col>
-          <Col xs={24} sm={8}>{invoiceField(field.name, 'Hesab-faktura')}</Col>
+          <Col xs={24} sm={8}>{contractField(field.name, 'Müqavilə', multiple)}</Col>
+          <Col xs={24} sm={8}>{annexField(field.name, 'Əlavə', multiple)}</Col>
+          <Col xs={24} sm={8}>{invoiceField(field.name, source.invoiceLabel, multiple)}</Col>
           <Col xs={24} sm={12}>{documentBalance('Sənəd üzrə borc', firstDebt, firstDebtVat, 'debt')}</Col>
           <Col xs={24} sm={12}>{documentBalance('Ödənişdən sonra qalıq', remainingPrincipal, remainingVat, 'remaining')}</Col>
         </Row>)}
       </Card>
+      </DistributionPanel>
       <Flex ref={switchRef} className="payment-distribution-mode" vertical gap={4}>
         <Space wrap>
           <Text strong>Bir neçə sənəd üzrə bölüşdür</Text>
-          <Switch aria-label="Bir neçə sənəd üzrə bölüşdür" aria-controls="counterparty-distribution-panel" checked={multiple} disabled={multiple && fields.length > 1} onChange={(checked) => {
+          <Switch aria-label="Bir neçə sənəd üzrə bölüşdür" aria-controls={`${idPrefix}-distribution-panel`} checked={multiple} disabled={multiple && fields.length > 1} onChange={(checked) => {
             if (!checked && panelRef.current?.contains(document.activeElement)) switchRef.current?.querySelector('button')?.focus()
             form.setFieldValue('multipleDocuments', checked)
           }} />
-          <Tooltip title="Ödənişi bir və ya bir neçə müqavilə və hesab-faktura arasında bölüşdürün."><QuestionCircleOutlined /></Tooltip>
+          <Tooltip title="Ödənişi bir və ya bir neçə sənəd arasında bölüşdürün."><QuestionCircleOutlined /></Tooltip>
         </Space>
-        <Text type="secondary">{multiple && fields.length > 1 ? 'Tək sənədə qayıtmaq üçün əlavə sətirləri silin.' : multiple ? 'Ödəniş bir neçə hesab-faktura arasında bölüşdürülür.' : 'Ödəniş yalnız bir müqavilə və hesab-fakturaya bağlanır.'}</Text>
+        <Text type="secondary">{multiple && fields.length > 1 ? 'Tək sənədə qayıtmaq üçün əlavə sətirləri silin.' : multiple ? 'Ödəniş bir neçə sənəd arasında bölüşdürülür.' : 'Ödəniş yalnız bir müqavilə və bir sənədə bağlanır.'}</Text>
       </Flex>
       {!multiple && summary}
-      <DistributionPanel open={multiple} panelRef={panelRef}>
-      <Card className="bank-form-section" title={<Flex align="center" gap={10}><span className="bank-form-section-icon bank-form-section-icon-documents"><FolderOpenOutlined /></span><div><Text strong>Ödəniş bölgüsü</Text><Text type="secondary" className="bank-form-section-description">Ödənişi bir və ya bir neçə hesab-fakturaya bölüşdürün.</Text></div></Flex>}>
+      <DistributionPanel id={`${idPrefix}-distribution-panel`} open={multiple} panelRef={panelRef}>
+      <Card className="bank-form-section" title={<Flex align="center" gap={10}><span className="bank-form-section-icon bank-form-section-icon-documents"><FolderOpenOutlined /></span><div><Text strong>Ödəniş bölgüsü</Text><Text type="secondary" className="bank-form-section-description">Ödənişi bir və ya bir neçə sənəd arasında bölüşdürün.</Text></div></Flex>}>
         <Flex vertical gap={16}>
           <Table<FormListFieldData> size="small" className="bank-distribution-table counterparty-distribution-table" rowKey="key" bordered pagination={false} scroll={{ x: 1340 }} dataSource={fields} columns={[
-            { title: 'Müqavilə', width: 170, render: (_, field) => contractField(field.name, undefined, field.name === 0 || !multiple) },
-            { title: 'Əlavə', width: 130, render: (_, field) => annexField(field.name, undefined, field.name === 0 || !multiple) },
-            { title: 'Hesab-faktura', width: 190, render: (_, field) => invoiceField(field.name, undefined, field.name === 0 || !multiple) },
+            { title: 'Müqavilə', width: 170, render: (_, field) => contractField(field.name, undefined, !multiple) },
+            { title: 'Əlavə', width: 130, render: (_, field) => annexField(field.name, undefined, !multiple) },
+            { title: source.invoiceLabel, width: 190, render: (_, field) => invoiceField(field.name, undefined, !multiple) },
             { title: 'Borc', className: 'distribution-column-debt distribution-group-start', children: [
               { title: 'Əsas məbləğ', className: 'distribution-column-debt distribution-group-start', width: 110, align: 'right' as const, render: (_, field) => money(Number(rows[field.name]?.debt ?? 0)) },
               { title: 'ƏDV', className: 'distribution-column-debt', width: 100, align: 'right' as const, render: (_, field) => money(Number(rows[field.name]?.debtVat ?? 0)) },
@@ -659,9 +675,9 @@ function InboundPaymentForm({ form, type }: { form: FormInstance<PaymentFormValu
   const isSupplierRefund = type === 'supplierRefund'
   const isOther = type === 'other'
   const isCounterparty = type === 'counterparty'
+  const hasAmountCard = isCounterparty || isSupplierRefund
   const partyLabel = isSupplierRefund ? 'Təchizatçı' : isOther ? 'Ödəyici / Mənbə' : 'Ödəyici'
   const partyOptions = isSupplierRefund ? supplierRefundPayers : isOther ? [...inboundPayers, { value: 'Kapital Bank ASC', label: 'Kapital Bank ASC', tin: '9900003611' }, { value: 'PAŞA Bank ASC', label: 'PAŞA Bank ASC', tin: '1500394551' }] : inboundPayers
-  const [selectedDistributionRows, setSelectedDistributionRows] = useState<boolean[]>(() => initialDistributionRows(type).map((row) => row.selected !== false))
   const sequenceNumber = Form.useWatch('sequenceNumber', form) ?? 'IP-2026-000001'
   const payer = Form.useWatch('payer', form)
   const refundType = Form.useWatch('paymentType', form)
@@ -675,14 +691,11 @@ function InboundPaymentForm({ form, type }: { form: FormInstance<PaymentFormValu
   const exchangeRate = Number(Form.useWatch('rate', form) ?? 1)
   const vatRate = Number(Form.useWatch('vatRate', form) ?? 0)
   const vatIncluded = Form.useWatch('vatIncluded', form) ?? true
-  const rows = Form.useWatch('distributionRows', { form, preserve: true }) ?? []
   const isForeignCurrency = Boolean(currency && currency !== 'AZN')
   const vatAmount = roundPayment(amount * vatRate / (isCounterparty && !vatIncluded ? 100 : 100 + vatRate))
   const netAmount = isCounterparty && !vatIncluded ? amount : roundPayment(amount - vatAmount)
   const totalAmount = isCounterparty && !vatIncluded ? roundPayment(amount + vatAmount) : amount
   const baseAmount = roundPayment(totalAmount * (isForeignCurrency ? exchangeRate : 1))
-  const distributedAmount = rows.reduce((sum, row) => sum + Number(row?.payment ?? 0), 0)
-  const advancePayment = Math.max(amount - distributedAmount, 0)
 
   useEffect(() => {
     const current = form.getFieldsValue()
@@ -707,20 +720,13 @@ function InboundPaymentForm({ form, type }: { form: FormInstance<PaymentFormValu
     form.setFieldValue('amount', baseAmount)
   }, [baseAmount, form])
 
+  const documentSource = useMemo(() => isSupplierRefund ? supplierRefundSource(refundType) : counterpartyDocumentSource, [isSupplierRefund, refundType])
+
   useEffect(() => {
-    form.setFieldsValue({ vatAmount, ...(isCounterparty ? { netAmount, totalAmount } : {}) })
-  }, [form, isCounterparty, netAmount, totalAmount, vatAmount])
+    form.setFieldsValue({ vatAmount, ...(hasAmountCard ? { netAmount, totalAmount } : {}) })
+  }, [form, hasAmountCard, netAmount, totalAmount, vatAmount])
 
   const fieldLayout = { xs: 24, sm: 12, lg: isCounterparty ? 6 : 8 }
-  const automaticallyDistribute = () => {
-    let remaining = amount
-    form.setFieldValue('distributionRows', rows.map((row, index) => {
-      if (selectedDistributionRows[index] === false) return { ...row, payment: 0 }
-      const payment = Math.min(Number(row.debt ?? 0), remaining)
-      remaining -= payment
-      return { ...row, payment }
-    }))
-  }
 
   const vatRow = <Row gutter={16}>
         <Col xs={24} sm={12} lg={6}><Form.Item name="vatRate" label="ƏDV dərəcəsi"><Select allowClear placeholder="ƏDV seçin" options={[{ value: 18, label: '18%' }, { value: 0, label: '0%' }]} /></Form.Item></Col>
@@ -728,17 +734,18 @@ function InboundPaymentForm({ form, type }: { form: FormInstance<PaymentFormValu
       </Row>
 
   const totalCol = isForeignCurrency ? 6 : 8
+  const amountFieldCol = isCounterparty ? 6 : 8
   const counterpartyAmountCard = <Card className="bank-form-section" title={<Flex align="center" gap={10}><span className="bank-form-section-icon bank-form-section-icon-payment"><DollarOutlined /></span><div><Text strong>Məbləğ və ƏDV</Text><Text type="secondary" className="bank-form-section-description">Ödəniş məbləğini, valyutanı və ƏDV hesablamasını təyin edin.</Text></div></Flex>}>
     <Row gutter={16}>
-      <Col xs={24} sm={12} lg={6}><Form.Item name="amountInCurrency" label="Məbləğ" rules={[{ required: true, message: 'Məbləğ daxil edilməlidir' }, { type: 'number', min: 0.01, message: 'Məbləğ sıfırdan böyük olmalıdır' }]}><InputNumber className="full-width" min={0} precision={2} placeholder="0.00" /></Form.Item></Col>
-      <Col xs={24} sm={12} lg={6}><Form.Item name="currency" label="Valyuta" rules={[{ required: true, message: 'Valyuta seçilməlidir' }]}><Radio.Group aria-label="Valyuta" className="payment-currency-radio" buttonStyle="solid" onChange={(event) => { const value: string = event.target.value; form.setFieldValue('rate', exchangeRatesByCurrency[value] ?? 1) }}>{currencyOptions.map((option) => <Radio.Button key={option.value} value={option.value} title={option.label}>{option.value}</Radio.Button>)}</Radio.Group></Form.Item></Col>
-      <Col xs={24} sm={12} lg={6}><Form.Item name="vatRate" label="ƏDV dərəcəsi"><Select allowClear placeholder="ƏDV seçin" options={[{ value: 18, label: '18%' }, { value: 0, label: '0%' }]} /></Form.Item></Col>
-      <Col xs={24} sm={12} lg={6}>
+      <Col xs={24} sm={12} lg={amountFieldCol}><Form.Item name="amountInCurrency" label="Məbləğ" rules={[{ required: true, message: 'Məbləğ daxil edilməlidir' }, { type: 'number', min: 0.01, message: 'Məbləğ sıfırdan böyük olmalıdır' }]}><InputNumber className="full-width" min={0} precision={2} placeholder="0.00" /></Form.Item></Col>
+      <Col xs={24} sm={12} lg={amountFieldCol}><Form.Item name="currency" label="Valyuta" rules={[{ required: true, message: 'Valyuta seçilməlidir' }]}><Radio.Group aria-label="Valyuta" className="payment-currency-radio" buttonStyle="solid" onChange={(event) => { const value: string = event.target.value; form.setFieldValue('rate', exchangeRatesByCurrency[value] ?? 1) }}>{currencyOptions.map((option) => <Radio.Button key={option.value} value={option.value} title={option.label}>{option.value}</Radio.Button>)}</Radio.Group></Form.Item></Col>
+      <Col xs={24} sm={12} lg={amountFieldCol}><Form.Item name="vatRate" label="ƏDV dərəcəsi"><Select allowClear placeholder="ƏDV seçin" options={[{ value: 18, label: '18%' }, { value: 0, label: '0%' }]} /></Form.Item></Col>
+      {isCounterparty && <Col xs={24} sm={12} lg={6}>
         <Form.Item label="ƏDV məbləğə daxildir" tooltip="Açıq olduqda ƏDV məbləğin içində hesablanır, bağlı olduqda məbləğə əlavə olunur.">
           <Flex align="center" className="payment-switch-field"><Form.Item name="vatIncluded" valuePropName="checked" initialValue={true} noStyle><Switch aria-label="ƏDV məbləğə daxildir" /></Form.Item></Flex>
         </Form.Item>
-      </Col>
-      {isForeignCurrency && <Col xs={24} sm={12} lg={6}><ReadOnlyData label="Məzənnə" value={exchangeRate.toFixed(4)} icon={<SwapOutlined />} /></Col>}
+      </Col>}
+      {isForeignCurrency && <Col xs={24} sm={12} lg={amountFieldCol}><ReadOnlyData label="Məzənnə" value={exchangeRate.toFixed(4)} icon={<SwapOutlined />} /></Col>}
     </Row>
     <Row gutter={[12, 12]} className="payment-totals" aria-live="polite">
       <Col xs={24} sm={12} md={totalCol}><Card size="small" className="payment-total-card"><Statistic title="ƏDV məbləği" value={vatAmount} precision={2} suffix={currency ?? ''} /></Card></Col>
@@ -749,49 +756,28 @@ function InboundPaymentForm({ form, type }: { form: FormInstance<PaymentFormValu
   </Card>
 
   return <Flex vertical gap={16} className={isCounterparty ? 'counterparty-payment-form' : undefined}>
-    {(['sequenceNumber', 'recipientBank', 'currency', 'rate', 'amount', 'vatAmount', 'netAmount', 'totalAmount'] as const).filter((name) => !isCounterparty || name !== 'currency').map((name) => <Form.Item key={name} name={name} hidden><Input /></Form.Item>)}
+    {(['sequenceNumber', 'recipientBank', 'currency', 'rate', 'amount', 'vatAmount', 'netAmount', 'totalAmount'] as const).filter((name) => !hasAmountCard || name !== 'currency').map((name) => <Form.Item key={name} name={name} hidden><Input /></Form.Item>)}
     <Card className="bank-form-section" title={<Flex align="center" gap={10}><span className="bank-form-section-icon bank-form-section-icon-payment"><CreditCardOutlined /></span><div><Text strong>{isOther ? 'Əsas məlumatlar' : isCounterparty ? 'Ödəniş məlumatları' : 'Ödəniş və bank məlumatları'}</Text><Text type="secondary" className="bank-form-section-description">{isCounterparty ? 'Ödəyici və hesab məlumatlarını daxil edin.' : isSupplierRefund ? 'Ödənişin əsas məlumatlarını daxil edin.' : 'Ödəyici, hesab və məbləğ məlumatlarını daxil edin.'}</Text></div></Flex>}>
       <Row gutter={16}>
         <Col {...fieldLayout} lg={isOther || isCounterparty ? 6 : 8}><ReadOnlyData label="Sənəd nömrəsi" value={sequenceNumber} icon={<ProfileOutlined />} /></Col>
         <Col {...fieldLayout} lg={isOther || isCounterparty ? 6 : 8}><Form.Item name="date" label="Tarix" rules={[{ required: true, message: 'Tarix daxil edilməlidir' }]}><Input type="date" className="full-width" /></Form.Item></Col>
         {isOther && <Col xs={24} lg={12}><Form.Item name="paymentType" label="Daxilolmanın növü" rules={[{ required: true, message: 'Daxilolmanın növü seçilməlidir' }]}><Select placeholder="Növü seçin" options={otherReceiptTypeOptions} /></Form.Item></Col>}
-        <Col {...fieldLayout}><Form.Item name="payer" label={partyLabel} rules={[{ required: true, message: `${partyLabel} seçilməlidir` }]}><Select allowClear={isOther} showSearch optionFilterProp="label" placeholder={`${partyLabel} seçin`} options={partyOptions} onChange={(value) => { const nextRows = initialDistributionRows(type, refundType); setSelectedDistributionRows(nextRows.map((row) => row.selected !== false)); form.setFieldsValue({ payerTin: partyOptions.find((item) => item.value === value)?.tin, distributionRows: nextRows }) }} /></Form.Item></Col>
+        <Col {...fieldLayout}><Form.Item name="payer" label={partyLabel} rules={[{ required: true, message: `${partyLabel} seçilməlidir` }]}><Select allowClear={isOther} showSearch optionFilterProp="label" placeholder={`${partyLabel} seçin`} options={partyOptions} onChange={(value) => { form.setFieldsValue({ payerTin: partyOptions.find((item) => item.value === value)?.tin, distributionRows: initialDistributionRows() }) }} /></Form.Item></Col>
         {isCounterparty ? <Col {...fieldLayout}><Form.Item name="payerTin" hidden><Input /></Form.Item><ReadOnlyData label="Ödəyicinin VÖEN-i" value={partyOptions.find((item) => item.value === payer)?.tin} icon={<IdcardOutlined />} /></Col> : !isOther && <Col {...fieldLayout}><Form.Item name="payerTin" label={`${partyLabel}ın VÖEN-i`}><AutoComplete className="full-width" options={partyOptions.map((item) => ({ value: item.tin, label: `${item.tin} · ${item.label}` }))} placeholder="VÖEN seçin və ya daxil edin" onSelect={(value) => { const selected = partyOptions.find((item) => item.tin === value); if (selected) form.setFieldsValue({ payer: selected.value }) }} /></Form.Item></Col>}
-        {isSupplierRefund && <Col {...fieldLayout}><Form.Item name="paymentType" label="Geri ödənişin növü" rules={[{ required: true, message: 'Geri ödənişin növü seçilməlidir' }]}><Select placeholder="Növü seçin" options={refundTypeOptions} classNames={{ popup: { root: 'bank-refund-type-popup' } }} onChange={(value) => { const nextRows = initialDistributionRows(type, value); setSelectedDistributionRows(nextRows.map((row) => row.selected !== false)); form.setFieldValue('distributionRows', nextRows) }} /></Form.Item></Col>}
-        <Col {...fieldLayout} lg={isOther ? 10 : isCounterparty ? 12 : 8}><Form.Item name="recipientAccount" label="Alıcının hesabı" rules={[{ required: true, message: 'Alıcının hesabı seçilməlidir' }]}><Select showSearch optionFilterProp="label" placeholder="Hesab seçin" options={inboundAccounts} onChange={(value) => { const account = inboundAccounts.find((item) => item.value === value); if (account) form.setFieldsValue({ recipientBank: account.bank, currency: account.currency, rate: exchangeRatesByCurrency[account.currency] ?? 1, ...(isCounterparty && currency !== account.currency ? { distributionRows: initialDistributionRows(type) } : {}) }) }} /></Form.Item></Col>
+        {isSupplierRefund && <Col {...fieldLayout}><Form.Item name="paymentType" label="Geri ödənişin növü" rules={[{ required: true, message: 'Geri ödənişin növü seçilməlidir' }]}><Select placeholder="Növü seçin" options={refundTypeOptions} classNames={{ popup: { root: 'bank-refund-type-popup' } }} onChange={() => { form.setFieldsValue({ distributionRows: initialDistributionRows() }) }} /></Form.Item></Col>}
+        <Col {...fieldLayout} lg={isOther ? 10 : isCounterparty ? 12 : 8}><Form.Item name="recipientAccount" label="Alıcının hesabı" rules={[{ required: true, message: 'Alıcının hesabı seçilməlidir' }]}><Select showSearch optionFilterProp="label" placeholder="Hesab seçin" options={inboundAccounts} onChange={(value) => { const account = inboundAccounts.find((item) => item.value === value); if (account) form.setFieldsValue({ recipientBank: account.bank, currency: account.currency, rate: exchangeRatesByCurrency[account.currency] ?? 1, ...(isCounterparty && currency !== account.currency ? { distributionRows: initialDistributionRows() } : {}) }) }} /></Form.Item></Col>
         <Col {...fieldLayout} lg={isOther ? 4 : isCounterparty ? 12 : 8}><ReadOnlyData label="Alıcının bankı" value={recipientBank} icon={<BankOutlined />} /></Col>
-        {!isCounterparty && <Col {...fieldLayout} lg={isOther ? 4 : 8}><Form.Item name="amountInCurrency" label="Məbləğ" rules={[{ required: true, message: 'Məbləğ daxil edilməlidir' }, { type: 'number', min: 0.01, message: 'Məbləğ sıfırdan böyük olmalıdır' }]}><InputNumber className="full-width" min={0} precision={2} placeholder="0.00" /></Form.Item></Col>}
-        {!isCounterparty && <Col {...fieldLayout} lg={isOther ? 6 : 8}><ReadOnlyData label="Valyuta" value={currency} icon={<GlobalOutlined />} /></Col>}
-        {!isCounterparty && isForeignCurrency && <Col {...fieldLayout} lg={isOther ? 6 : 8}><ReadOnlyData label="Məzənnə" value={exchangeRate.toFixed(4)} icon={<SwapOutlined />} /></Col>}
-        {!isCounterparty && (isOther || isSupplierRefund || isForeignCurrency) && <Col {...fieldLayout} lg={isOther ? 6 : 8}><ReadOnlyData label="Məbləğ AZN" value={`${baseAmount.toLocaleString('az-AZ', { minimumFractionDigits: 2 })} AZN`} icon={<DollarOutlined />} /></Col>}
+        {!hasAmountCard && <Col {...fieldLayout} lg={isOther ? 4 : 8}><Form.Item name="amountInCurrency" label="Məbləğ" rules={[{ required: true, message: 'Məbləğ daxil edilməlidir' }, { type: 'number', min: 0.01, message: 'Məbləğ sıfırdan böyük olmalıdır' }]}><InputNumber className="full-width" min={0} precision={2} placeholder="0.00" /></Form.Item></Col>}
+        {!hasAmountCard && <Col {...fieldLayout} lg={isOther ? 6 : 8}><ReadOnlyData label="Valyuta" value={currency} icon={<GlobalOutlined />} /></Col>}
+        {!hasAmountCard && isForeignCurrency && <Col {...fieldLayout} lg={isOther ? 6 : 8}><ReadOnlyData label="Məzənnə" value={exchangeRate.toFixed(4)} icon={<SwapOutlined />} /></Col>}
+        {!hasAmountCard && (isOther || isForeignCurrency) && <Col {...fieldLayout} lg={isOther ? 6 : 8}><ReadOnlyData label="Məbləğ AZN" value={`${baseAmount.toLocaleString('az-AZ', { minimumFractionDigits: 2 })} AZN`} icon={<DollarOutlined />} /></Col>}
       </Row>
-      {!isCounterparty && vatRow}
+      {!hasAmountCard && vatRow}
     </Card>
 
-    {isCounterparty && counterpartyAmountCard}
+    {hasAmountCard && counterpartyAmountCard}
 
-    {isCounterparty && <CounterpartyDocuments form={form} payer={payer} currency={currency ?? 'AZN'} principal={netAmount} vat={vatAmount} />}
-
-    {isSupplierRefund && <Card className="bank-form-section" title={<Flex align="center" gap={10}><span className="bank-form-section-icon bank-form-section-icon-documents"><FolderOpenOutlined /></span><div><Text strong>{isSupplierRefund ? 'Geri ödəniş bölgüsü' : 'Ödəniş bölgüsü'}</Text><Text type="secondary" className="bank-form-section-description">{isSupplierRefund ? 'Seçilən təchizatçı üzrə açıq ödənişlərdən geri ödənişi bölüşdürün.' : 'Ödənişi bir və ya bir neçə hesab-fakturaya bölüşdürün.'}</Text></div></Flex>} extra={isSupplierRefund ? <Flex className="bank-distribution-actions" align="center" gap={12}><Alert className="bank-distribution-info" type="info" showIcon title="Yalnız açıq qalığı olan ödənişlər göstərilir." /><Button className="bank-auto-distribution-button" icon={<SwapOutlined />} onClick={automaticallyDistribute}>Avtomatik bölüşdür</Button></Flex> : undefined}>
-      <Form.List name="distributionRows" rules={[{ validator: async (_, value: DistributionRowForm[] | undefined) => { if (!value?.length) return Promise.reject(new Error('Ən azı bir müqavilə və ödəniş sətri əlavə edilməlidir')) } }]}> 
-        {(fields, _operations, { errors }) => <>
-          <Table size="small" bordered className="bank-distribution-table" rowKey="key" pagination={false} tableLayout="fixed" scroll={{ x: 860 }} dataSource={fields} columns={[
-            { title: <Checkbox checked={fields.length > 0 && fields.every((field) => selectedDistributionRows[field.name] !== false)} indeterminate={fields.some((field) => selectedDistributionRows[field.name] !== false) && !fields.every((field) => selectedDistributionRows[field.name] !== false)} aria-label="Bütün açıq ödənişləri seç" onChange={(event) => { const selected = event.target.checked; const currentRows = form.getFieldValue('distributionRows') ?? []; setSelectedDistributionRows(fields.map(() => selected)); form.setFieldsValue({ distributionRows: currentRows.map((row: DistributionRowForm) => ({ ...row, selected })) }) }} />, width: 48, align: 'center' as const, render: (_, field) => { const selected = selectedDistributionRows[field.name] !== false; return <Checkbox checked={selected} aria-label="Açıq ödənişi seç" onChange={(event) => { const checked = event.target.checked; setSelectedDistributionRows((current) => current.map((value, index) => index === field.name ? checked : value)); form.setFieldValue(['distributionRows', field.name, 'selected'], checked) }} /> } },
-            { title: refundType === 'goods-service-return' ? 'Geri qaytarılma sənədi' : 'İlkin ödəniş', width: 180, render: (_, field) => <Text strong className="bank-open-payment-number">{rows[field.name]?.invoice ?? '—'}</Text> },
-            { title: 'Tarix', width: 120, render: (_, field) => <Text>{rows[field.name]?.date ?? '—'}</Text> },
-            { title: 'Açıq məbləğ', width: 155, render: (_, field) => <DistributionValue value={Number(rows[field.name]?.debt ?? 0)} icon={<DollarOutlined />} /> },
-            { title: 'Geri ödəniş', width: 155, render: (_, field) => <Form.Item name={[field.name, 'payment']} rules={[{ required: true, message: 'Məbləği daxil edin' }, { type: 'number', min: 0, message: 'Məbləğ mənfi ola bilməz' }, { validator: () => distributedAmount <= amount ? Promise.resolve() : Promise.reject(new Error('Ümumi məbləği keçə bilməz')) }]}><InputNumber size="large" className="full-width" min={0} precision={2} placeholder="0.00" /></Form.Item> },
-            { title: 'Qalıq', width: 150, render: (_, field) => <DistributionValue value={Math.max(Number(rows[field.name]?.debt ?? 0) - Number(rows[field.name]?.payment ?? 0), 0)} icon={<WalletOutlined />} tone="success" /> },
-          ]} />
-          <Form.ErrorList errors={errors} />
-        </>}
-      </Form.List>
-      <Row gutter={[12, 12]} className="bank-distribution-summary">
-        <Col xs={24} sm={8}><DistributionSummaryItem label={isSupplierRefund ? 'Ümumi geri ödəniş' : 'Ümumi ödəniş'} value={amount} icon={<DollarOutlined />} /></Col>
-        <Col xs={24} sm={8}><DistributionSummaryItem label="Bölüşdürülən" value={distributedAmount} icon={<SwapOutlined />} tone="success" /></Col>
-        <Col xs={24} sm={8}><DistributionSummaryItem label={isSupplierRefund ? 'Bölüşdürülməyən' : 'Avans ödənişi'} value={advancePayment} icon={<WalletOutlined />} tone="warning" /></Col>
-      </Row>
-    </Card>}
+    {(isCounterparty || isSupplierRefund) && <CounterpartyDocuments form={form} payer={payer} currency={currency ?? 'AZN'} principal={netAmount} vat={vatAmount} source={documentSource} idPrefix={isSupplierRefund ? 'refund' : 'counterparty'} />}
 
     {isOther && <Card className="bank-form-section" title={<Flex align="center" gap={10}><span className="bank-form-section-icon bank-form-section-icon-documents"><AuditOutlined /></span><Text strong>Mühasibat və təsnifat</Text></Flex>}>
       <Row gutter={16}>
@@ -1101,8 +1087,8 @@ export function BankAccountsPage({ workspace }: { workspace: BankWorkspace }) {
       </Flex>
     </> : <Card className="bank-empty-workspace"><Table<InboundRecord> rowKey="id" size="middle" columns={tableColumns} dataSource={[]} scroll={{ x: 720 }} locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={`${workspaceTitles[workspace]} üzrə əməliyyat yoxdur`} /> }} pagination={{ pageSize: 5, showSizeChanger: true, showTotal: (total) => `Cəmi ${total} əməliyyat` }} /></Card>}
 
-    <Drawer className="bank-payment-drawer" title={<Flex className="bank-drawer-heading" align="center" gap={12}><span className="drawer-title-icon"><DollarOutlined /></span><div><Title level={4}>{viewRecord ? viewedTemplate.title : selectedCreateType ? template.title : 'Yeni daxilolma'}</Title><Text type="secondary">{viewRecord ? 'Əməliyyat məlumatlarına baxış' : selectedCreateType ? 'Məlumatları bölmələr üzrə tamamlayın' : 'Əvvəl daxilolma əməliyyatının növünü seçin'}</Text></div></Flex>} placement="right" closable={{ placement: 'end' }} size="min(98vw, 1400px)" open={drawerOpen} onClose={() => setDrawerOpen(false)} footer={viewRecord ? <Flex justify="flex-end"><Button onClick={() => setDrawerOpen(false)}>Bağla</Button></Flex> : selectedCreateType ? <Flex justify="flex-end" gap={8} wrap><Button onClick={() => setDrawerOpen(false)}>Ləğv et</Button><Button onClick={() => { setSelectedCreateType(null); form.resetFields() }}>Geri</Button><Button type="primary" icon={<SaveOutlined />} loading={isSaving} onClick={savePayment}>Yadda saxla</Button></Flex> : null}>
-      {!viewRecord && !selectedCreateType && <Flex className="bank-operation-chooser" vertical gap={16}><Text strong>Daxilolma növünü seçin</Text><Row gutter={[16, 16]}>{inboundChooserTypes.map(({ key, label, description }) => <Col key={key} xs={24} sm={12} lg={8}><Card hoverable role="button" tabIndex={0} aria-label={label} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click() } }} className={`bank-operation-option bank-operation-option-${key}`} onClick={() => { setPaymentType(key); setSelectedCreateType(key); form.resetFields(); form.setFieldsValue({ sequenceNumber: `IP-${new Date().getFullYear()}-${String(records.length + 1).padStart(6, '0')}`, date: new Date().toISOString().slice(0, 10), amountInCurrency: 0, currency: 'AZN', rate: 1, ...(key === 'counterparty' ? { vatRate: 18, vatIncluded: true } : {}), distributionRows: initialDistributionRows(key) }) }}><Flex gap={12} align="center"><span className="bank-operation-option-icon">{inboundTypeIcons[key]}</span><Flex vertical gap={2}><Text strong>{label}</Text><Text type="secondary">{description}</Text></Flex></Flex></Card></Col>)}</Row></Flex>}
+    <Drawer className="bank-payment-drawer" title={<Flex className="bank-drawer-heading" align="center" gap={12}><span className="drawer-title-icon"><DollarOutlined /></span><div><Title level={4}>{viewRecord ? viewedTemplate.title : selectedCreateType ? template.title : 'Yeni daxilolma'}</Title><Text type="secondary">{viewRecord ? 'Əməliyyat məlumatlarına baxış' : selectedCreateType ? 'Məlumatları bölmələr üzrə tamamlayın' : 'Əvvəl daxilolma əməliyyatının növünü seçin'}</Text></div></Flex>} placement="right" closable={{ placement: 'end' }} size="min(98vw, 1400px)" open={drawerOpen} onClose={() => setDrawerOpen(false)} footer={viewRecord ? <Flex justify="flex-end"><Button onClick={() => setDrawerOpen(false)}>Bağla</Button></Flex> : selectedCreateType ? <Flex justify="space-between" align="center" gap={8} wrap><Button onClick={() => { setSelectedCreateType(null); form.resetFields() }}>Geri</Button><Flex gap={8} wrap><Button onClick={() => setDrawerOpen(false)}>Ləğv et</Button><Button type="primary" icon={<SaveOutlined />} loading={isSaving} onClick={savePayment}>Yadda saxla</Button></Flex></Flex> : null}>
+      {!viewRecord && !selectedCreateType && <Flex className="bank-operation-chooser" vertical gap={16}><Text strong>Daxilolma növünü seçin</Text><Row gutter={[16, 16]}>{inboundChooserTypes.map(({ key, label, description }) => <Col key={key} xs={24} sm={12} lg={8}><Card hoverable role="button" tabIndex={0} aria-label={label} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click() } }} className={`bank-operation-option bank-operation-option-${key}`} onClick={() => { setPaymentType(key); setSelectedCreateType(key); form.resetFields(); form.setFieldsValue({ sequenceNumber: `IP-${new Date().getFullYear()}-${String(records.length + 1).padStart(6, '0')}`, date: new Date().toISOString().slice(0, 10), amountInCurrency: 0, currency: 'AZN', rate: 1, ...(key === 'counterparty' ? { vatRate: 18, vatIncluded: true } : {}), distributionRows: initialDistributionRows() }) }}><Flex gap={12} align="center"><span className="bank-operation-option-icon">{inboundTypeIcons[key]}</span><Flex vertical gap={2}><Text strong>{label}</Text><Text type="secondary">{description}</Text></Flex></Flex></Card></Col>)}</Row></Flex>}
       {!viewRecord && selectedCreateType && <Form className="bank-sectioned-form" form={form} layout="vertical" size="large" requiredMark="optional">{selectedCreateType === 'counterparty' || selectedCreateType === 'supplierRefund' || selectedCreateType === 'other' ? <InboundPaymentForm form={form} type={selectedCreateType} /> : <Flex vertical gap={16}>{createFormGroups.map((group) => <Card key={group.key} className="bank-form-section" title={<Flex align="center" gap={10}><span className={`bank-form-section-icon bank-form-section-icon-${group.key}`}>{group.icon}</span><div><Text strong>{group.title}</Text><Text type="secondary" className="bank-form-section-description">{group.description}</Text></div></Flex>}><Row gutter={16}>{group.fields.map((field) => <PaymentField key={field.name} field={field} />)}</Row></Card>)}</Flex>}</Form>}
       {viewRecord?.type === 'counterparty' && viewRecord.values.netAmount !== undefined && <SavedCounterpartyPayment values={viewRecord.values} currency={viewRecord.currency} />}
       {viewRecord ? <Flex className="bank-record-details" vertical gap={16}><Card size="small" title={<span className="bank-detail-group-title bank-detail-group-title-info"><InfoCircleOutlined />Əməliyyat məlumatları</span>}><Descriptions column={1} size="small" items={[{ key: 'documentNumber', label: <span className="bank-detail-label"><span className="bank-detail-label-icon bank-detail-label-icon-document"><FileTextOutlined /></span>Sənəd nömrəsi</span>, children: viewRecord.documentNumber }, { key: 'status', label: <span className="bank-detail-label"><span className="bank-detail-label-icon bank-detail-label-icon-default"><AuditOutlined /></span>Status</span>, children: <Tag color={viewRecord.status === 'posted' ? 'success' : 'default'}>{viewRecord.status === 'posted' ? 'Keçirilib' : 'Qaralama'}</Tag> }, { key: 'createdAt', label: <span className="bank-detail-label"><span className="bank-detail-label-icon bank-detail-label-icon-date"><CalendarOutlined /></span>Yaradılma tarixi</span>, children: viewRecord.createdAt }, { key: 'createdBy', label: <span className="bank-detail-label"><span className="bank-detail-label-icon bank-detail-label-icon-person"><UserOutlined /></span>Yaradan</span>, children: viewRecord.createdBy }, { key: 'approval', label: <span className="bank-detail-label"><span className="bank-detail-label-icon bank-detail-label-icon-default"><CheckCircleOutlined /></span>Təsdiq statusu</span>, children: <Tag color={viewRecord.approvalStatus === 'approved' ? 'success' : 'warning'}>{viewRecord.approvalStatus === 'approved' ? 'Təsdiqlənib' : 'Gözləyir'}</Tag> }, { key: 'costCenter', label: <span className="bank-detail-label"><span className="bank-detail-label-icon bank-detail-label-icon-default"><AuditOutlined /></span>Xərc mərkəzi</span>, children: viewRecord.costCenter }, { key: 'project', label: <span className="bank-detail-label"><span className="bank-detail-label-icon bank-detail-label-icon-document"><ProjectOutlined /></span>Layihə</span>, children: viewRecord.project }]} /></Card>{detailGroups.map((group) => <Card key={group.key} size="small" title={<span className={`bank-detail-group-title bank-detail-group-title-${group.key}`}>{group.icon}{group.title}</span>}><Descriptions column={1} size="small" items={group.fields.map((field) => ({ key: field.name, label: detailLabel(field), children: detailValue(field, viewRecord) }))} /></Card>)}</Flex> : null}
