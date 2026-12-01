@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import {
   AccountBookOutlined,
+  AndroidOutlined,
+  AppleOutlined,
   ApartmentOutlined,
   AppstoreOutlined,
   BranchesOutlined,
@@ -12,6 +14,7 @@ import {
   InboxOutlined,
   LockOutlined,
   MenuOutlined,
+  MobileOutlined,
   NodeIndexOutlined,
   PartitionOutlined,
   SwapOutlined,
@@ -33,6 +36,7 @@ import {
   Layout,
   Menu,
   Space,
+  Spin,
   theme,
   Tooltip,
   Typography,
@@ -43,7 +47,11 @@ import { CounterpartiesPage } from './CounterpartiesPage'
 import { BankAccountsPage } from './BankAccountsPage'
 import { NomenclaturePage } from './NomenclaturePage'
 import { BRAND, LOGO_PARTS } from '../finsoft-intro/logoParts'
-import { DockDropZones, DockGrip, DockPin, useNavigationDock } from './components/NavigationDock'
+import { DockDropZones, DockGrip, DockPin } from './components/NavigationDock'
+import { useNavigationDock } from './components/useNavigationDock'
+
+// The mobile app preview is loaded on demand so it does not grow the web bundle.
+const MobileAppPage = lazy(() => import('./MobileAppPage').then((module) => ({ default: module.MobileAppPage })))
 
 const { Header, Content, Sider } = Layout
 const { Title, Text } = Typography
@@ -56,6 +64,112 @@ const lockedLabel = (label: string) => (
 )
 
 type SidebarStyle = 'light' | 'dark' | 'indigo'
+type PaletteStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+
+// Links and the `blue` preset palette share the brand blue so primary actions, links and blue tags match.
+const brandSeedTokens = {
+  colorPrimary: '#2563eb',
+  colorLink: '#2563eb',
+  blue: '#2563eb',
+  colorInfo: '#0ea5e9',
+  colorSuccess: '#10b981',
+  colorWarning: '#f59e0b',
+  colorError: '#f43f5e',
+}
+
+// Seed overrides such as colorPrimary are ignored after the dark algorithm, so the dark brand blue is applied in finsoftDarkAlgorithm.
+const darkBrandTokens = {
+  colorPrimary: '#1967ff',
+  colorPrimaryHover: '#3b80ff',
+  colorPrimaryActive: '#1458e0',
+  colorPrimaryText: '#4d8dff',
+  colorPrimaryTextHover: '#8db6ff',
+  colorPrimaryTextActive: '#1967ff',
+  colorLink: '#4d8dff',
+  colorLinkHover: '#8db6ff',
+  colorLinkActive: '#1967ff',
+}
+
+// Dark surfaces follow a three-step navy scale: page #050811, cards #0a0e19, inner surfaces #151b2d.
+// Neutral surfaces are set directly: a tinted colorBgBase makes the dark algorithm produce saturated borders.
+const darkThemeTokens = {
+  colorBgLayout: '#050811',
+  colorBgContainer: '#0a0e19',
+  colorBgElevated: '#111729',
+  colorBgSpotlight: '#26304a',
+  colorBorder: '#26304a',
+  colorBorderSecondary: '#151b2d',
+  colorText: '#eaf0ff',
+  colorTextSecondary: '#8e94a3',
+  colorTextTertiary: '#6d717f',
+  colorTextQuaternary: '#575d6e',
+  colorFill: 'rgba(120, 140, 200, 0.22)',
+  colorFillSecondary: 'rgba(120, 140, 200, 0.16)',
+  colorFillTertiary: 'rgba(120, 140, 200, 0.1)',
+  colorFillQuaternary: 'rgba(120, 140, 200, 0.06)',
+}
+
+const darkInnerSurface = '#151b2d'
+
+const presetColorNames = ['blue', 'purple', 'cyan', 'green', 'magenta', 'pink', 'red', 'orange', 'yellow', 'volcano', 'geekblue', 'lime', 'gold'] as const
+const statusColorNames = ['Success', 'Warning', 'Error', 'Info'] as const
+
+const hexChannels = (hex: string) => [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16))
+
+const tintDarkSurface = (color: string, weight: number) => {
+  const surface = hexChannels(darkThemeTokens.colorBgContainer)
+  return `#${hexChannels(color).map((channel, index) => Math.round(surface[index] + (channel - surface[index]) * weight).toString(16).padStart(2, '0')).join('')}`
+}
+
+// Ant Design's dark palettes blend into near-black, which washes out tinted backgrounds, tags and icons.
+// They are rebuilt from the light palette: soft tints over the real dark surface, brighter steps for icons and text.
+const buildDarkColorTokens = () => {
+  const light = theme.getDesignToken({ token: brandSeedTokens })
+  const presetTokens = presetColorNames.flatMap((name) => {
+    const step = (index: PaletteStep) => light[`${name}${index}` as const]
+    const palette = [
+      tintDarkSurface(step(6), 0.16),
+      tintDarkSurface(step(6), 0.24),
+      tintDarkSurface(step(6), 0.42),
+      tintDarkSurface(step(5), 0.65),
+      tintDarkSurface(step(5), 0.85),
+      step(5),
+      step(4),
+      step(3),
+      step(2),
+      step(1),
+    ]
+    return palette.flatMap((color, index) => [[`${name}${index + 1}`, color], [`${name}-${index + 1}`, color]])
+  })
+  const statusTokens = statusColorNames.flatMap((name) => {
+    const base = light[`color${name}`]
+    return [
+      [`color${name}`, base],
+      [`color${name}Bg`, tintDarkSurface(base, 0.16)],
+      [`color${name}BgHover`, tintDarkSurface(base, 0.24)],
+      [`color${name}Border`, tintDarkSurface(base, 0.42)],
+      [`color${name}BorderHover`, tintDarkSurface(base, 0.6)],
+      [`color${name}Text`, light[`color${name}TextHover`]],
+      [`color${name}TextHover`, light[`color${name}BorderHover`]],
+      [`color${name}TextActive`, base],
+    ]
+  })
+  const primarySurfaceTokens = {
+    colorPrimaryBg: tintDarkSurface(darkBrandTokens.colorPrimary, 0.16),
+    colorPrimaryBgHover: tintDarkSurface(darkBrandTokens.colorPrimary, 0.24),
+    colorPrimaryBorder: tintDarkSurface(darkBrandTokens.colorPrimary, 0.42),
+    colorPrimaryBorderHover: tintDarkSurface(darkBrandTokens.colorPrimary, 0.6),
+  }
+  return { ...Object.fromEntries([...presetTokens, ...statusTokens]), ...darkBrandTokens, ...primarySurfaceTokens } as Record<string, string>
+}
+
+const darkColorTokens = buildDarkColorTokens()
+
+// Seed colors such as colorSuccess cannot be overridden through `token`, so the palette is applied after the dark algorithm.
+const finsoftDarkAlgorithm: typeof theme.darkAlgorithm = (seedToken, mapToken) => ({
+  ...theme.darkAlgorithm(seedToken, mapToken),
+  ...darkColorTokens,
+})
 
 const menuItems: MenuProps['items'] = [
   {
@@ -110,6 +224,22 @@ const menuItems: MenuProps['items'] = [
       },
     ],
   },
+  { type: 'divider' },
+  {
+    type: 'group',
+    label: 'MOBILE',
+    children: [
+      {
+        key: 'mobile-app',
+        icon: <MobileOutlined />,
+        label: 'Mobile App',
+        children: [
+          { key: 'mobile-android', label: 'Android version' },
+          { key: 'mobile-ios', label: 'iOS version' },
+        ],
+      },
+    ],
+  },
 ]
 
 const horizontalItems: MenuProps['items'] = (menuItems ?? []).flatMap((item) => {
@@ -134,6 +264,8 @@ const pageTitles: Record<string, string> = {
   units: 'Ölçü vahidləri',
   warehouses: 'Anbarlar',
   bom: 'Material siyahıları (BOM / Reseptlər)',
+  'mobile-android': 'Mobil tətbiq · Android',
+  'mobile-ios': 'Mobil tətbiq · iOS',
 }
 
 const pageIcons: Record<string, React.ReactNode> = {
@@ -152,6 +284,8 @@ const pageIcons: Record<string, React.ReactNode> = {
   units: <ColumnHeightOutlined />,
   warehouses: <InboxOutlined />,
   bom: <PartitionOutlined />,
+  'mobile-android': <AndroidOutlined />,
+  'mobile-ios': <AppleOutlined />,
 }
 
 interface NavigationMenuProps {
@@ -201,7 +335,6 @@ export function App() {
   const [sidebarStyle, setSidebarStyle] = useState<SidebarStyle>('light')
   const [language, setLanguage] = useState('AZ')
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  console.log(isDesktop)
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 992px)')
     const closeMobileNavigation = () => {
@@ -219,6 +352,14 @@ export function App() {
   }, [])
 
   const pageTitle = useMemo(() => pageTitles[selectedKey], [selectedKey])
+  const isDark = sidebarStyle === 'dark'
+
+  // Drawers, dropdowns and popovers render in body portals, so theme-specific CSS is scoped from <html>.
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.theme = isDark ? 'dark' : 'light'
+    root.style.colorScheme = isDark ? 'dark' : 'light'
+  }, [isDark])
 
   const handleSelect = (key: string) => {
     setSelectedKey(key)
@@ -249,22 +390,19 @@ export function App() {
     <ConfigProvider
       locale={azAZ}
       theme={{
-        algorithm: sidebarStyle === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        algorithm: isDark ? finsoftDarkAlgorithm : theme.defaultAlgorithm,
         token: {
           motion: !reducedMotion,
-          colorPrimary: '#4f46e5',
-          colorInfo: '#0ea5e9',
-          colorSuccess: '#10b981',
-          colorWarning: '#f59e0b',
-          colorError: '#f43f5e',
+          ...brandSeedTokens,
           borderRadius: 10,
           fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          ...(isDark ? darkThemeTokens : {}),
         },
         components: {
           Layout: {
-            siderBg: sidebarStyle === 'dark' ? '#111827' : sidebarStyle === 'indigo' ? '#3f46eb' : '#ffffff',
-            headerBg: sidebarStyle === 'dark' ? '#161f2f' : '#ffffff',
-            bodyBg: sidebarStyle === 'dark' ? '#0b1220' : '#f5f7fb',
+            siderBg: isDark ? darkThemeTokens.colorBgContainer : sidebarStyle === 'indigo' ? '#3f46eb' : '#ffffff',
+            headerBg: isDark ? darkThemeTokens.colorBgLayout : '#ffffff',
+            bodyBg: isDark ? darkThemeTokens.colorBgLayout : '#f5f7fb',
           },
           Menu: {
             itemBorderRadius: 8,
@@ -272,10 +410,18 @@ export function App() {
             itemMarginInline: 12,
             darkItemBg: 'transparent',
             darkSubMenuItemBg: 'transparent',
-            darkPopupBg: sidebarStyle === 'indigo' ? '#0e2dff' : sidebarStyle === 'dark' ? '#111827' : '#00071d',
+            darkPopupBg: sidebarStyle === 'indigo' ? '#0e2dff' : isDark ? darkThemeTokens.colorBgElevated : '#00071d',
             darkItemColor: 'rgb(255 255 255 / 88%)',
             darkGroupTitleColor: 'rgb(255 255 255 / 62%)',
           },
+          // Dark drawers use the page color so their section cards read like page cards; fields use the filled inner surface.
+          ...(isDark ? {
+            Drawer: { colorBgElevated: darkThemeTokens.colorBgLayout },
+            Input: { colorBgContainer: darkInnerSurface },
+            InputNumber: { colorBgContainer: darkInnerSurface },
+            Select: { colorBgContainer: darkInnerSurface },
+            DatePicker: { colorBgContainer: darkInnerSurface },
+          } : {}),
         },
       }}
     >
@@ -353,6 +499,10 @@ export function App() {
               <BankAccountsPage workspace={selectedKey.replace('bank-', '') as 'inbound' | 'outbound' | 'internal' | 'loans' | 'deposit' | 'conversion'} />
             ) : selectedKey === 'nomenclature' ? (
               <NomenclaturePage />
+            ) : selectedKey === 'mobile-android' || selectedKey === 'mobile-ios' ? (
+              <Suspense fallback={<Flex justify="center" className="content-panel"><Spin size="large" /></Flex>}>
+                <MobileAppPage platform={selectedKey === 'mobile-ios' ? 'ios' : 'android'} dark={isDark} />
+              </Suspense>
             ) : (
               <section className="content-panel" aria-labelledby="page-title">
                 <Flex vertical gap={8}>

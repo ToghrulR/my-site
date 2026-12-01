@@ -61,11 +61,17 @@ For every currency, at most one account can be designated as the primary account
 ### Inbound bank payments
 
 - The create flow offers customer payments, supplier refunds, and other receipts.
-- Supplier refunds support advance returns and goods/service returns. Changing the refund type replaces distribution rows with the corresponding initial payments or return documents and resets allocated amounts.
+- Supplier refunds support advance returns and goods/service returns. Changing the refund type replaces distribution rows with the corresponding initial payments or return documents and resets allocated amounts. The document column and selector are named "İlkin ödəniş" for advance returns and "Geri qaytarılma sənədi" for goods/service returns.
+- Supplier refunds use the same structure as counterparty receipts: a "Məbləğ və ƏDV" section (amount, currency radio, VAT rate, read-only totals; VAT stays inclusive), a "Sənədlə əlaqə" section for one document, and a "Bir neçə sənəd üzrə bölüşdür" switch. Turning the switch on smoothly hides the single-document section and opens the distribution table; turning it off restores the single-document section and assigns the whole refund to the selected document, capped by its open amount.
+- In the create drawer footer, "Geri" is aligned to the far left; "Ləğv et" and "Yadda saxla" stay on the right.
 - Currency and exchange rate follow the recipient bank account. Show the exchange rate only for USD and EUR; AZN amounts use a rate of 1 without a visible rate field.
 - Other receipts group document, date, receipt type, payer/source, account, bank, amount, and currency into basic information; cash-flow item and bank reference into accounting/classification; and purpose and notes into additional information. Notes are limited to 500 characters.
 - Other receipt types are bank interest, dividends, insurance, fines/compensation, founder funds, and other receipts.
-- All three forms have an optional VAT rate (18% or 0%) and a read-only VAT amount in the payment currency. VAT is included in the entered gross amount: `VAT = amount * rate / (100 + rate)`, rounded to two decimals. Clearing the rate resets VAT to zero.
+- All three forms have an optional VAT rate (18% or 0%) and a read-only VAT amount in the payment currency. By default VAT is included in the entered gross amount: `VAT = amount * rate / (100 + rate)`, rounded to two decimals. Clearing the rate resets VAT to zero. Counterparty receipts additionally allow VAT-exclusive entry: `VAT = amount * rate / 100`, with gross payment equal to the entered net amount plus VAT. Supplier refunds and other receipts remain VAT-inclusive.
+- Counterparty receipts start with a single-document link and can switch to multiple-document allocation. Invoice options belong to the selected contract and cannot be allocated twice. Principal and VAT debts, payments, remaining balances, and advance amounts are shown separately. Allocations cannot exceed the invoice debt or the available principal/VAT payment. Unallocated principal and VAT remain advances.
+- The document link remains visible in both modes and edits the same first document as the allocation table. The allocation panel opens and closes over two seconds with height and opacity motion, or immediately when reduced motion is requested. Its closing content remains visible until the animation ends but is immediately non-interactive and excluded from validation; switching modes retains the form data and allocated principal/VAT.
+- Counterparty source invoices are AZN prototype data with separate principal/VAT debts. Foreign-currency debt is converted using the recipient account exchange rate. Changing the payer or account currency resets document links; changing a contract clears its annex, invoice, and allocation. Remove additional rows before returning to single-document mode; the last row cannot be deleted.
+- Counterparty receipt attachments (up to five files) are local form values only, not server uploads. Saved receipt details show the VAT entry mode, allocation breakdown, advance, and attachment names. No attachment or payment data survives a page reload.
 - Derived bank, currency, rate, AZN amount, VAT, and distribution document values are retained when saving. Records and source documents remain local prototype data.
 
 ## 3. Primary user roles
@@ -108,6 +114,7 @@ Lists must retain pagination, empty states, and responsive horizontal table scro
 ## 6. Current implementation boundaries
 
 - Data is held in local React state; there is no backend, database, authentication, or persistence yet.
+- The iOS and Android apps (`src/mobile/`) follow the same flows with their own local copy of the prototype data, so records created on the web and on mobile are not shared. Mobile lists use "Daha çox göstər" instead of pagination, and Excel import/export stays a web-only action. When an API is introduced, both clients must read and write the same records.
 - Imports currently support system-exported HTML `.xls`, `.csv`, and `.tsv` text formats, not native binary `.xlsx` parsing.
 - Bank data is a local curated list used for form auto-fill.
 - Treat the interfaces and validation as a product prototype. When an API is introduced, retain the business terminology and user flow described here.

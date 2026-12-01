@@ -1,3 +1,29 @@
+:root {
+  --fs-body-bg: #f5f7fb;
+  --fs-heading: #0f172a;
+  --fs-label: #00071d;
+  --fs-divider: #edf0f5;
+  --fs-surface: #fff;
+  --fs-row-hover: rgb(0 7 29 / 5%);
+  --fs-row-accent: #2563eb;
+  --fs-tint-surface: 5%;
+  --fs-tint-header: 7%;
+  --fs-tint-border: 18%;
+}
+
+:root[data-theme='dark'] {
+  --fs-body-bg: #050811;
+  --fs-heading: #eaf0ff;
+  --fs-label: #c3cad9;
+  --fs-divider: #151b2d;
+  --fs-surface: #0a0e19;
+  --fs-row-hover: rgb(120 140 200 / 8%);
+  --fs-row-accent: #4d8dff;
+  --fs-tint-surface: 12%;
+  --fs-tint-header: 16%;
+  --fs-tint-border: 36%;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -13,7 +39,7 @@ body,
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  background: #f5f7fb;
+  background: var(--fs-body-bg);
 }
 
 .responsive-data-table,
@@ -253,7 +279,7 @@ body {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border-radius: 10px;
 }
@@ -265,7 +291,7 @@ body {
 }
 
 .bank-operation-option-counterparty .bank-operation-option-icon {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
 }
 
@@ -362,15 +388,28 @@ body {
 .bank-summary-other .bank-summary-icon { color: var(--ant-purple-6); background: var(--ant-purple-1); }
 .bank-summary-total .bank-summary-icon { color: var(--ant-blue-6); background: var(--ant-blue-1); }
 
-@media (max-width: 767px) {
-  .bank-summary-grid {
-    position: static;
-  }
-
+@media (max-width: 1199px) {
   .bank-summary-grid > .ant-col:nth-child(2n) {
     border-inline-end: 0;
   }
 
+  .bank-summary-grid > .ant-col:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--ant-color-border-secondary);
+  }
+}
+
+@media (max-width: 575px) {
+  .bank-summary-grid > .ant-col {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--ant-color-border-secondary);
+  }
+
+  .bank-summary-grid > .ant-col:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 767px) {
   .bank-summary-box .ant-card-body {
     padding: 14px;
   }
@@ -444,7 +483,7 @@ body {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   font-size: 14px;
 }
 
@@ -473,10 +512,6 @@ body {
 .bank-read-only-data-placeholder {
   color: var(--ant-color-text-tertiary);
   font-weight: 400;
-}
-
-.bank-distribution-alert {
-  margin-bottom: 16px;
 }
 
 .bank-distribution-table .ant-form-item {
@@ -527,12 +562,6 @@ body {
   text-align: center;
 }
 
-.bank-distribution-add {
-  display: flex;
-  margin-inline-start: auto;
-  margin-top: 16px;
-}
-
 .bank-distribution-summary {
   margin-top: 20px;
 }
@@ -553,7 +582,7 @@ body {
   flex: 0 0 40px;
   width: 40px;
   height: 40px;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border-radius: 10px;
   font-size: 18px;
@@ -589,10 +618,6 @@ body {
 .bank-distribution-summary-details {
   font-size: 12px;
   line-height: 18px;
-}
-
-.bank-distribution-advance {
-  color: var(--ant-color-warning-text);
 }
 
 .bank-form-section-icon {
@@ -699,18 +724,18 @@ body {
 }
 
 .counterparty-payment-form .bank-distribution-summary-item-default {
-  background: color-mix(in srgb, var(--ant-color-primary) 5%, var(--ant-color-bg-container));
-  border-color: color-mix(in srgb, var(--ant-color-primary) 18%, var(--ant-color-bg-container));
+  background: color-mix(in srgb, var(--ant-color-primary) var(--fs-tint-surface), var(--ant-color-bg-container));
+  border-color: color-mix(in srgb, var(--ant-color-primary) var(--fs-tint-border), var(--ant-color-bg-container));
 }
 
 .counterparty-payment-form .bank-distribution-summary-item-success {
-  background: color-mix(in srgb, var(--ant-color-success) 5%, var(--ant-color-bg-container));
-  border-color: color-mix(in srgb, var(--ant-color-success) 18%, var(--ant-color-bg-container));
+  background: color-mix(in srgb, var(--ant-color-success) var(--fs-tint-surface), var(--ant-color-bg-container));
+  border-color: color-mix(in srgb, var(--ant-color-success) var(--fs-tint-border), var(--ant-color-bg-container));
 }
 
 .counterparty-payment-form .bank-distribution-summary-item-warning {
-  background: color-mix(in srgb, var(--ant-color-warning) 5%, var(--ant-color-bg-container));
-  border-color: color-mix(in srgb, var(--ant-color-warning) 18%, var(--ant-color-bg-container));
+  background: color-mix(in srgb, var(--ant-color-warning) var(--fs-tint-surface), var(--ant-color-bg-container));
+  border-color: color-mix(in srgb, var(--ant-color-warning) var(--fs-tint-border), var(--ant-color-bg-container));
 }
 
 .counterparty-payment-form .bank-distribution-summary-item .ant-card-body {
@@ -743,15 +768,15 @@ body {
 }
 
 .counterparty-distribution-table .ant-table-thead > tr > th.distribution-column-debt {
-  background: color-mix(in srgb, var(--ant-color-info) 7%, var(--ant-color-bg-container));
+  background: color-mix(in srgb, var(--ant-color-info) var(--fs-tint-header), var(--ant-color-bg-container));
 }
 
 .counterparty-distribution-table .ant-table-thead > tr > th.distribution-column-payment {
-  background: color-mix(in srgb, var(--ant-color-primary) 7%, var(--ant-color-bg-container));
+  background: color-mix(in srgb, var(--ant-color-primary) var(--fs-tint-header), var(--ant-color-bg-container));
 }
 
 .counterparty-distribution-table .ant-table-thead > tr > th.distribution-column-remaining {
-  background: color-mix(in srgb, var(--ant-color-success) 7%, var(--ant-color-bg-container));
+  background: color-mix(in srgb, var(--ant-color-success) var(--fs-tint-header), var(--ant-color-bg-container));
 }
 
 .counterparty-distribution-table .ant-table-thead > tr > th.distribution-group-start,
@@ -798,7 +823,7 @@ body {
 }
 
 .payment-total-card-primary .ant-statistic-content-value {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
 }
 
 .saved-counterparty-payment {
@@ -819,8 +844,7 @@ a {
 .app-header,
 .brand,
 .brand-name,
-.navigation-menu,
-.sidebar-footer {
+.navigation-menu {
   transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
 }
 
@@ -841,7 +865,7 @@ a {
   overflow: hidden auto;
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 26px;
-  box-shadow: 8px 0 32px rgb(49 46 129 / 20%);
+  box-shadow: 8px 0 32px rgb(30 58 138 / 20%);
   backdrop-filter: blur(18px);
   transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1),
     min-width 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -871,7 +895,6 @@ a {
 }
 
 .app-sider .brand-name,
-.app-sider .sidebar-footer,
 .app-sider .ant-menu-title-content,
 .app-sider .ant-menu-item-group-title {
   overflow: hidden;
@@ -880,8 +903,7 @@ a {
     transform 140ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear;
 }
 
-.app-sider .brand-name,
-.app-sider .sidebar-footer {
+.app-sider .brand-name {
   max-width: 244px;
 }
 
@@ -920,8 +942,7 @@ a {
   padding-inline: 0;
 }
 
-.app-sider.ant-layout-sider-collapsed .brand-name,
-.app-sider.ant-layout-sider-collapsed .sidebar-footer {
+.app-sider.ant-layout-sider-collapsed .brand-name {
   max-width: 0;
   opacity: 0;
   pointer-events: none;
@@ -1012,8 +1033,8 @@ a {
 
 .navigation-menu .ant-menu-item-selected {
   color: #fff !important;
-  background: linear-gradient(100deg, rgb(199 210 254 / 9%), rgb(165 180 252 / 4%)) !important;
-  box-shadow: inset 0 0 0 1px rgb(224 231 255 / 20%), 0 4px 12px rgb(49 46 129 / 5%);
+  background: linear-gradient(100deg, rgb(59 130 246 / 24%), rgb(59 130 246 / 6%)) !important;
+  box-shadow: inset 0 0 0 1px rgb(147 197 253 / 20%), 0 4px 12px rgb(30 58 138 / 12%);
   font-weight: 600;
 }
 
@@ -1024,17 +1045,13 @@ a {
   left: 0;
   width: 3px;
   content: '';
-  background: #c7d2fe;
+  background: #60a5fa;
   border-radius: 0 3px 3px 0;
-  box-shadow: 0 0 8px rgb(199 210 254 / 40%);
+  box-shadow: 0 0 8px rgb(96 165 250 / 50%);
 }
 
 .navigation-menu .ant-menu-item:active {
-  background: rgb(199 210 254 / 18%) !important;
-}
-
-.nomenclature-sections .ant-tabs-nav {
-  margin-bottom: 0;
+  background: rgb(59 130 246 / 28%) !important;
 }
 
 .category-policy-layout {
@@ -1108,29 +1125,15 @@ a {
   width: 9px;
   height: 9px;
   content: '';
-  background: #0e2dff;
+  background: #2563eb;
   border: 2px solid rgb(255 255 255 / 68%);
   border-radius: 50%;
   transform: translateY(-50%);
 }
 
 .navigation-menu .ant-menu-sub .ant-menu-item-selected::before {
-  background: #c7d2fe;
+  background: #60a5fa;
   border-color: #fff;
-}
-
-.sidebar-footer {
-  position: absolute;
-  right: 20px;
-  bottom: 22px;
-  left: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px;
-  background: #f8f9fc;
-  border: 1px solid #edf0f5;
-  border-radius: 12px;
 }
 
 .app-header {
@@ -1138,7 +1141,7 @@ a {
   top: 0;
   height: 78px;
   padding: 0 28px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--fs-divider);
   line-height: normal;
   z-index: 1;
 }
@@ -1166,7 +1169,7 @@ a {
 
 .header-title.ant-typography {
   margin: 0;
-  color: #171a2c;
+  color: var(--fs-heading);
   overflow-wrap: anywhere;
 }
 
@@ -1176,7 +1179,7 @@ a {
   height: 38px;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border-radius: 11px;
   font-size: 18px;
@@ -1189,7 +1192,7 @@ a {
 
 .profile-avatar {
   color: #fff;
-  background: linear-gradient(135deg, #7c73f4, #4f46e5);
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
 }
 
 .profile-copy .ant-typography {
@@ -1222,22 +1225,6 @@ a {
   padding: 16px;
 }
 
-.bank-record-row {
-  padding: 12px;
-  border: 1px solid var(--ant-color-border-secondary);
-  border-radius: 10px;
-}
-
-.bank-record-row .ant-typography-secondary {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-}
-
-.bank-table-toolbar {
-  padding: 4px 0 12px;
-}
-
 .bank-records-card .ant-tabs-nav {
   margin: -8px -8px 20px;
   padding: 0 8px;
@@ -1254,7 +1241,7 @@ a {
 }
 
 .bank-records-card .ant-tabs-tab:hover {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
 }
 
@@ -1272,7 +1259,7 @@ a {
   width: 28px;
   height: 28px;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border-radius: 8px;
 }
@@ -1289,13 +1276,13 @@ a {
 }
 
 .bank-data-table .ant-table-cell:last-child .ant-btn {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
 }
 
 .bank-data-table .ant-table-thead > tr > th.ant-table-cell-fix,
 .bank-data-table .ant-table-thead > tr > th.ant-table-cell-fix-start,
 .bank-data-table .ant-table-thead > tr > th.ant-table-cell-fix-end {
-  background-color: var(--ant-color-fill-tertiary) !important;
+  background-color: var(--ant-table-header-bg) !important;
   background-image: none !important;
   isolation: isolate;
 }
@@ -1314,7 +1301,7 @@ a {
 
 .bank-data-table .ant-table-tbody > tr:hover > td,
 .bank-data-table .ant-table-tbody > tr.ant-table-row:hover > td {
-  background: rgb(0 7 29 / 5%) !important;
+  background: var(--fs-row-hover) !important;
 }
 
 .bank-data-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,
@@ -1327,7 +1314,7 @@ a {
 
 .bank-data-table .ant-table-tbody > tr:hover > td:first-child,
 .bank-data-table .ant-table-tbody > tr.ant-table-row:hover > td:first-child {
-  box-shadow: inset 3px 0 0 #00071d;
+  box-shadow: inset 3px 0 0 var(--fs-row-accent);
 }
 
 .bank-drawer-heading {
@@ -1356,7 +1343,7 @@ a {
 }
 
 .ant-drawer-body > .ant-form .ant-form-item-label > label {
-  color: #00071d;
+  color: var(--fs-label);
   font-weight: 600;
 }
 
@@ -1382,7 +1369,7 @@ a {
   height: 44px;
   flex: 0 0 44px;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border: 1px solid var(--ant-color-primary-border);
   border-radius: 12px;
@@ -1427,8 +1414,8 @@ a {
 }
 
 .bank-record-details .ant-card:has(.bank-detail-group-title-notes) .ant-card-head {
-  background: #f9f0ff;
-  border-left: 3px solid #722ed1;
+  background: var(--ant-purple-1);
+  border-left: 3px solid var(--ant-purple-6);
 }
 
 .bank-detail-group-title {
@@ -1439,27 +1426,20 @@ a {
   letter-spacing: -0.01em;
 }
 
-.bank-detail-group-title-info,
-.bank-detail-group-title-payment,
-.bank-detail-group-title-documents,
-.bank-detail-group-title-notes {
-  color: #00071d;
-}
-
 .bank-detail-group-title-info {
-  color: #001b99;
+  color: var(--ant-blue-8);
 }
 
 .bank-detail-group-title-payment {
-  color: #237804;
+  color: var(--ant-green-8);
 }
 
 .bank-detail-group-title-documents {
-  color: #874d00;
+  color: var(--ant-gold-8);
 }
 
 .bank-detail-group-title-notes {
-  color: #531dab;
+  color: var(--ant-purple-7);
 }
 
 .bank-detail-group-title > .anticon {
@@ -1484,7 +1464,7 @@ a {
   width: 28px;
   height: 28px;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   font-size: 16px;
 }
 
@@ -1509,12 +1489,12 @@ a {
 .bank-detail-label-icon-person,
 .bank-detail-label-icon-bank,
 .bank-detail-label-icon-document {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: transparent;
 }
 
 .bank-company-avatar {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border: 1px solid var(--ant-color-primary-border);
   font-size: 12px;
@@ -1548,29 +1528,18 @@ a {
   width: 100%;
 }
 
-@media (max-width: 575px) {
-  .bank-workspace-heading {
-    align-items: flex-start;
-  }
-
-  .bank-workspace-heading > .ant-btn {
-    width: 100%;
-  }
-
-}
-
 .content-panel {
   min-height: calc(100vh - 134px);
   padding: 32px;
-  background: #fff;
-  border: 1px solid #edf0f5;
+  background: var(--fs-surface);
+  border: 1px solid var(--fs-divider);
   border-radius: 16px;
   box-shadow: 0 12px 40px rgb(24 33 55 / 4%);
 }
 
 .content-panel h2.ant-typography {
   margin: 0;
-  color: #171a2c;
+  color: var(--fs-heading);
   letter-spacing: -0.5px;
 }
 
@@ -1584,6 +1553,23 @@ a {
   border: 1px solid var(--ant-color-border-secondary);
   border-radius: 14px;
   box-shadow: 0 4px 18px rgb(24 33 55 / 4%);
+}
+
+.bank-toolbar-card .page-toolbar,
+.nomenclature-table-card .page-toolbar {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.bank-toolbar-card .page-toolbar {
+  padding: 0;
+}
+
+.nomenclature-table-card .page-toolbar {
+  padding: 16px;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
 }
 
 .counterparty-page {
@@ -1620,8 +1606,13 @@ a {
   border-bottom: 0;
 }
 
+/* Neutral hover keeps blue tags distinct; the accent bar matches the bank tables. */
 .counterparty-page .counterparty-data-table .ant-table-tbody > tr:hover > td {
-  background: var(--ant-color-primary-bg);
+  background: color-mix(in srgb, var(--fs-label) 5%, var(--ant-color-bg-container));
+}
+
+.counterparty-page .counterparty-data-table .ant-table-tbody > tr:hover > td:first-child {
+  box-shadow: inset 3px 0 0 var(--fs-row-accent);
 }
 
 .counterparty-card {
@@ -1639,7 +1630,7 @@ a {
   opacity: 0;
   transform: translateY(-4px);
   transition: opacity 0.2s ease, transform 0.2s ease;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border: 1px solid var(--ant-color-primary-border);
 }
@@ -1677,9 +1668,9 @@ a {
 }
 
 .company-avatar-blue {
-  color: #4f6fdc;
-  background: linear-gradient(135deg, #f0f5ff, #e0e7ff);
-  border-color: #c7d2fe;
+  color: #2563eb;
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border-color: #bfdbfe;
 }
 
 .company-avatar-green {
@@ -1694,6 +1685,7 @@ a {
   height: 32px;
   flex: 0 0 auto;
   place-items: center;
+  border: 1px solid transparent;
   border-radius: 9px;
   font-size: 15px;
 }
@@ -1703,7 +1695,7 @@ a {
 }
 
 .table-company-icon.company-avatar-blue {
-  color: #4263d4;
+  color: #1d4ed8;
 }
 
 .table-company-icon.company-avatar-green {
@@ -1711,7 +1703,7 @@ a {
 }
 
 .table-edit-button {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
 }
 
@@ -1729,12 +1721,12 @@ a {
 .excel-export-button:focus-visible {
   border-color: var(--ant-color-border) !important;
   color: var(--ant-color-text) !important;
-  box-shadow: 0 0 0 3px rgb(14 45 255 / 8%);
+  box-shadow: 0 0 0 3px var(--ant-control-outline);
 }
 
 .excel-export-button.ant-dropdown-open {
   border-color: var(--ant-color-border) !important;
-  box-shadow: 0 0 0 3px rgb(14 45 255 / 8%);
+  box-shadow: 0 0 0 3px var(--ant-control-outline);
 }
 
 .excel-export-button .anticon-down {
@@ -2009,7 +2001,7 @@ a {
 }
 
 .bank-account-card .ant-card-head-title .anticon {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
 }
 
 .bank-account-card .ant-card-body {
@@ -2046,7 +2038,7 @@ a {
 }
 
 .bank-account-collapse .ant-collapse-expand-icon {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
 }
 
 .bank-account-panel-icon {
@@ -2054,7 +2046,7 @@ a {
   width: 30px;
   height: 30px;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border-radius: var(--ant-border-radius-sm);
 }
@@ -2091,7 +2083,7 @@ a {
 
 .bank-account-add-button {
   min-height: 48px;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   border-color: var(--ant-color-primary-border);
   background: var(--ant-color-primary-bg);
   font-weight: 600;
@@ -2137,7 +2129,7 @@ a {
   height: 32px;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-bg-container);
   border: 1px solid var(--ant-color-primary-border);
   border-radius: 10px;
@@ -2162,7 +2154,7 @@ a {
 }
 
 .folder-panel-toggle:hover {
-  color: var(--ant-color-primary) !important;
+  color: var(--ant-color-primary-text) !important;
   background: var(--ant-color-primary-bg) !important;
   border-color: var(--ant-color-primary-border) !important;
 }
@@ -2199,7 +2191,7 @@ a {
 }
 
 .folder-tree-card .ant-tree-switcher:hover {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
 }
 
@@ -2214,7 +2206,7 @@ a {
 }
 
 .folder-tree-card .ant-tree-iconEle {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
 }
 
 .nomenclature-table-card > .ant-card-body {
@@ -2226,9 +2218,9 @@ a {
 }
 
 .item-table-icon {
-  color: #4f46e5;
-  background: #eef2ff;
-  border-color: #d9deff;
+  color: var(--ant-color-primary-text);
+  background: var(--ant-color-primary-bg);
+  border-color: var(--ant-color-primary-border);
 }
 
 .inherited-tag {
@@ -2261,8 +2253,8 @@ a {
   height: 18px;
   flex: 0 0 auto;
   place-items: center;
-  color: #6d4aff;
-  background: #f0ebff;
+  color: var(--ant-color-primary-text);
+  background: var(--ant-color-primary-bg);
   border-radius: 5px;
   font-size: 11px;
 }
@@ -2274,7 +2266,7 @@ a {
 }
 
 .inheritance-icon-custom {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
 }
 
 .folder-tree-node {
@@ -2326,7 +2318,7 @@ a {
 .folder-add-block {
   margin-bottom: 12px;
   justify-content: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border: 1px solid var(--ant-color-primary-border) !important;
   font-weight: 600;
@@ -2368,7 +2360,7 @@ a {
 .nomenclature-tree-panel.collapsed .folder-panel-toggle {
   width: 36px;
   height: 36px;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border-color: var(--ant-color-primary-border);
   border-radius: 10px;
@@ -2457,7 +2449,7 @@ a {
 
 .table-column-search-icon:hover,
 .table-column-search-icon.is-active {
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
 }
 
 .table-column-search-icon:hover {
@@ -2466,7 +2458,7 @@ a {
 
 .row-kind-icon {
   display: inline-flex;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
 }
 
 .folder-table-icon {
@@ -2558,30 +2550,30 @@ a {
   width: 28px;
   height: 28px;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border-radius: 8px;
   font-size: 14px;
 }
 
 .folder-form .form-section-card:nth-child(1) .form-section-title-icon {
-  color: #1677ff;
-  background: #e6f4ff;
+  color: var(--ant-blue-6);
+  background: var(--ant-blue-1);
 }
 
 .folder-form .form-section-card:nth-child(2) .form-section-title-icon {
-  color: #d48806;
-  background: #fffbe6;
+  color: var(--ant-gold-6);
+  background: var(--ant-gold-1);
 }
 
 .folder-form .form-section-card:nth-child(3) .form-section-title-icon {
-  color: #08979c;
-  background: #e6fffb;
+  color: var(--ant-cyan-7);
+  background: var(--ant-cyan-1);
 }
 
 .folder-form .form-section-card:nth-child(4) .form-section-title-icon {
-  color: #389e0d;
-  background: #f6ffed;
+  color: var(--ant-green-7);
+  background: var(--ant-green-1);
 }
 
 @media (max-width: 900px) {
@@ -2615,7 +2607,7 @@ a {
   display: inline-grid;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border-radius: 10px;
 }
@@ -2623,7 +2615,7 @@ a {
 .drawer-title-icon {
   width: 46px;
   height: 46px;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: var(--ant-color-primary-bg);
   border: 1px solid var(--ant-color-primary-border);
   box-shadow: 0 4px 12px rgb(24 33 55 / 6%);
@@ -2659,36 +2651,21 @@ a {
   border-color: var(--ant-color-border-secondary);
 }
 
-.excel-icon {
-  color: #217346;
-  font-size: 20px;
-}
-
-.excel-action-button .ant-btn-icon {
-  color: #217346;
-}
-
 .phone-country-select {
   width: 112px;
   flex: 0 0 112px;
 }
 
 .shell-dark .app-sider {
-  border-color: #283245;
+  border-color: #151b2d;
 }
 
 .shell-dark .brand {
-  border-color: #283245;
+  border-color: #151b2d;
 }
 
-.shell-dark .brand-name,
-.shell-dark .header-title.ant-typography {
+.shell-dark .brand-name {
   color: #f8fafc;
-}
-
-.shell-dark .sidebar-footer {
-  background: #1b2638;
-  border-color: #2c384b;
 }
 
 .shell-indigo .app-sider,
@@ -2703,8 +2680,7 @@ a {
 
 .shell-indigo .brand-name,
 .shell-indigo .navigation-menu .ant-menu-item,
-.shell-indigo .navigation-menu .ant-menu-item-group-title,
-.shell-indigo .sidebar-footer .ant-typography {
+.shell-indigo .navigation-menu .ant-menu-item-group-title {
   color: rgb(255 255 255 / 90%);
 }
 
@@ -2714,11 +2690,6 @@ a {
 }
 
 .shell-indigo .navigation-menu .ant-menu-item-divider {
-  border-color: rgb(255 255 255 / 15%);
-}
-
-.shell-indigo .sidebar-footer {
-  background: rgb(255 255 255 / 10%);
   border-color: rgb(255 255 255 / 15%);
 }
 
@@ -2756,18 +2727,28 @@ a {
 }
 
 @media (max-width: 575px) {
-  .app-header > .ant-flex {
-    flex-wrap: wrap;
-    gap: 8px;
+  .app-header {
+    padding-inline: 12px;
   }
 
-  .header-leading {
-    flex-basis: 100%;
+  .app-header > .ant-flex {
     gap: 8px !important;
   }
 
+  .header-leading {
+    gap: 4px !important;
+  }
+
   .header-title.ant-typography {
-    font-size: 18px;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-actions > .ant-space-item:first-child .ant-btn-icon {
+    display: none;
   }
 
   .app-header .ant-btn {
@@ -2836,7 +2817,11 @@ a {
   }
 
   .bank-toolbar-card > .ant-card-body {
-    padding: 8px;
+    padding: 12px;
+  }
+
+  .nomenclature-table-card .page-toolbar {
+    padding: 12px;
   }
 
   .bank-operation-option .ant-card-body {
@@ -3071,7 +3056,7 @@ a {
 }
 
 .dock-pin.ant-btn[aria-pressed='true'] {
-  color: #c7d2fe;
+  color: #93c5fd;
 }
 
 .dock-brand-row {
@@ -3093,7 +3078,7 @@ a {
 }
 
 .shell-dark .dock-brand-row {
-  border-color: #283245;
+  border-color: #151b2d;
 }
 
 .app-dockbar {
@@ -3108,7 +3093,7 @@ a {
   background: #00071d;
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 20px;
-  box-shadow: 0 8px 32px rgb(49 46 129 / 20%);
+  box-shadow: 0 8px 32px rgb(30 58 138 / 20%);
 }
 
 .dock-bar--top {
@@ -3209,7 +3194,7 @@ a {
   position: absolute;
   display: grid;
   place-items: center;
-  color: var(--ant-color-primary);
+  color: var(--ant-color-primary-text);
   background: color-mix(in srgb, var(--ant-color-primary) 5%, transparent);
   border: 2px dashed var(--ant-color-primary-border);
   border-radius: 16px;
@@ -3253,4 +3238,77 @@ body.is-dragging-dock {
   .app-dockbar .brand-name {
     transition: none;
   }
+}
+
+/* Dark theme: decorative tints use Ant Design palettes, which the dark algorithm regenerates. */
+:root[data-theme='dark'] .company-avatar-cyan,
+:root[data-theme='dark'] .bank-currency-tag-cyan {
+  color: var(--ant-cyan-7);
+  background: var(--ant-cyan-1);
+  border-color: var(--ant-cyan-3);
+}
+
+:root[data-theme='dark'] .company-avatar-blue,
+:root[data-theme='dark'] .bank-currency-tag-blue {
+  color: var(--ant-blue-8);
+  background: var(--ant-blue-1);
+  border-color: var(--ant-blue-3);
+}
+
+:root[data-theme='dark'] .company-avatar-green,
+:root[data-theme='dark'] .bank-currency-tag-green {
+  color: var(--ant-green-7);
+  background: var(--ant-green-1);
+  border-color: var(--ant-green-3);
+}
+
+:root[data-theme='dark'] .bank-currency-tag-purple,
+:root[data-theme='dark'] .bank-detail-group-title-notes {
+  color: var(--ant-purple-8);
+}
+
+:root[data-theme='dark'] .bank-currency-tag-purple {
+  background: var(--ant-purple-1);
+}
+
+:root[data-theme='dark'] .folder-table-icon {
+  color: var(--ant-gold-7);
+  background: var(--ant-gold-1);
+  border-color: var(--ant-gold-3);
+}
+
+:root[data-theme='dark'] .company-avatar,
+:root[data-theme='dark'] .counterparty-card,
+:root[data-theme='dark'] .page-toolbar,
+:root[data-theme='dark'] .bank-toolbar-card,
+:root[data-theme='dark'] .bank-records-card,
+:root[data-theme='dark'] .nomenclature-table-card,
+:root[data-theme='dark'] .form-section,
+:root[data-theme='dark'] .bank-account-card {
+  box-shadow: none;
+}
+
+/* Dark navigation sits on the card surface with a neutral active item, as in the dark dashboard reference. */
+:root[data-theme='dark'] .app-sider,
+:root[data-theme='dark'] .app-dockbar,
+:root[data-theme='dark'] .navigation-drawer .ant-drawer-section {
+  background: var(--fs-surface) !important;
+  border-color: var(--fs-divider);
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .navigation-menu .ant-menu-item-selected {
+  background: #151b2d !important;
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .navigation-menu .ant-menu-item:not(.ant-menu-item-selected):hover,
+:root[data-theme='dark'] .navigation-menu .ant-menu-submenu-title:hover {
+  background: rgb(120 140 200 / 8%) !important;
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .navigation-menu .ant-menu-item-selected::before {
+  background: var(--fs-row-accent);
+  box-shadow: none;
 }

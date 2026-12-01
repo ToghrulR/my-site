@@ -32,6 +32,7 @@ import {
   Empty,
   Flex,
   Form,
+  Grid,
   Input,
   message,
   Pagination,
@@ -269,6 +270,7 @@ function FormSection({ icon, title, description, children }: { icon: React.React
 
 export function CounterpartiesPage() {
   const [form] = Form.useForm<CounterpartyFormValues>()
+  const screens = Grid.useBreakpoint()
   const paginationPanelRef = useRef<HTMLDivElement>(null)
   const counterpartyUploadRef = useRef<HTMLButtonElement>(null)
   const [counterparties, setCounterparties] = useState(initialCounterparties)
@@ -404,10 +406,9 @@ export function CounterpartiesPage() {
   const columnLabels: Record<string, string> = { name: 'Tam / hüquqi adı', taxId: 'VÖEN', role: 'Əlaqə növü', contact: 'Əlaqədar şəxs', phone: 'Telefon', email: 'E-poçt', status: 'Status', taxRegime: 'ƏDV statusu', shortName: 'Qısa ad', city: 'Şəhər', country: 'Ölkə', legalStatus: 'Hüquqi status', position: 'Əlaqədar şəxsin vəzifəsi', address: 'Ünvan', bankName: 'Bank adı', iban: 'IBAN / Hesab nömrəsi', notes: 'Qeyd', createdAt: 'Yaradılma tarixi', updatedAt: 'Son dəyişiklik tarixi' }
   const columnDefinitions: Record<string, ColumnsType<Counterparty>[number]> = {
     name: {
-      title: <Flex vertical gap={8}><Space size={6}><ShopOutlined /><span>Tam / hüquqi adı</span></Space><Input size="small" allowClear placeholder="Ad üzrə axtar" value={columnFilters.name} onClick={(event) => event.stopPropagation()} onChange={(event) => setColumnFilters((current) => ({ ...current, name: event.target.value }))} /></Flex>,
       dataIndex: 'name',
       key: 'name',
-      width: 280,
+      width: screens.sm ? 280 : 200,
       fixed: 'left',
       sorter: (a, b) => a.name.localeCompare(b.name),
       render: (name: string, item) => (
@@ -417,25 +418,25 @@ export function CounterpartiesPage() {
         </Flex>
       ),
     },
-    contact: { title: <Flex vertical gap={8}><Space size={6}><UserOutlined /><span>Əlaqədar şəxs</span></Space><Input size="small" allowClear placeholder="Ad üzrə axtar" value={columnFilters.contact} onClick={(event) => event.stopPropagation()} onChange={(event) => setColumnFilters((current) => ({ ...current, contact: event.target.value }))} /></Flex>, dataIndex: 'contact', key: 'contact', width: 190, render: (contact: string) => <Space size={6}><UserOutlined /><span>{contact}</span></Space> },
-    role: { title: <Flex vertical gap={8}><span>Əlaqə növü</span><Select size="small" allowClear placeholder="Hamısı" value={columnFilters.role} onClick={(event) => event.stopPropagation()} onChange={(value) => setColumnFilters((current) => ({ ...current, role: value }))} options={Object.entries(roleLabels).map(([value, label]) => ({ value, label }))} /></Flex>, dataIndex: 'role', key: 'role', width: 165, render: (value: Counterparty['role']) => <Tag color={roleColors[value]} icon={<SwapOutlined />}>{roleLabels[value]}</Tag> },
-    legalStatus: { title: <Flex vertical gap={8}><span>Hüquqi status</span><Select size="small" allowClear placeholder="Hamısı" value={columnFilters.legalStatus} onClick={(event) => event.stopPropagation()} onChange={(value) => setColumnFilters((current) => ({ ...current, legalStatus: value }))} options={Object.entries(legalLabels).map(([value, label]) => ({ value, label }))} /></Flex>, dataIndex: 'legalStatus', key: 'legalStatus', width: 180, render: (value: Counterparty['legalStatus']) => <Tag color={legalColors[value]} icon={<ShopOutlined />}>{legalLabels[value]}</Tag> },
-    taxId: { title: <Flex vertical gap={8}><Space size={6}><IdcardOutlined /><span>VÖEN</span></Space><Input size="small" allowClear placeholder="VÖEN üzrə axtar" value={columnFilters.taxId} onClick={(event) => event.stopPropagation()} onChange={(event) => setColumnFilters((current) => ({ ...current, taxId: event.target.value }))} /></Flex>, key: 'taxId', width: 150, fixed: 'left', render: (_, item) => item.formValues?.taxId || <Text type="secondary">—</Text> },
-    country: { title: <Flex vertical gap={8}><span>Ölkə</span><Input size="small" allowClear placeholder="Ölkə üzrə axtar" value={columnFilters.country} onClick={(event) => event.stopPropagation()} onChange={(event) => setColumnFilters((current) => ({ ...current, country: event.target.value }))} /></Flex>, key: 'country', width: 150, render: (_, item) => item.formValues?.country ? `${countryFlag(item.formValues.country)} ${countries.getName(item.formValues.country, 'az') ?? item.formValues.country}` : <Text type="secondary">—</Text> },
-    phone: { title: <Space size={6}><UserOutlined /><span>Telefon</span></Space>, key: 'phone', width: 140, render: (_, item) => item.formValues?.phone ? `${item.formValues.phoneCountryCode?.split(':')[1] ?? ''} ${item.formValues.phone}` : <Text type="secondary">—</Text> },
-    email: { title: 'E-poçt', key: 'email', width: 190, render: (_, item) => item.formValues?.email || <Text type="secondary">—</Text> },
-    status: { title: 'Status', key: 'status', width: 110, fixed: 'right', render: (_, item) => <Tag color={item.formValues?.status === 'inactive' ? 'default' : 'success'}>{item.formValues?.status === 'inactive' ? 'Passiv' : 'Aktiv'}</Tag> },
-    taxRegime: { title: 'ƏDV statusu', key: 'taxRegime', width: 145, render: (_, item) => item.formValues?.taxRegime === 'VAT payer' ? 'ƏDV ödəyicisi' : item.formValues?.taxRegime === 'Not a VAT payer' ? 'ƏDV ödəyicisi deyil' : <Text type="secondary">—</Text> },
-    shortName: { title: 'Qısa ad', key: 'shortName', width: 150, render: (_, item) => item.formValues?.shortName || <Text type="secondary">—</Text> },
-    city: { title: 'Şəhər', key: 'city', width: 140, render: (_, item) => item.formValues?.city || <Text type="secondary">—</Text> },
-    position: { title: 'Əlaqədar şəxsin vəzifəsi', key: 'position', width: 200, render: (_, item) => item.formValues?.position || <Text type="secondary">—</Text> },
-    address: { title: 'Ünvan', key: 'address', width: 220, ellipsis: true, render: (_, item) => item.formValues?.address || <Text type="secondary">—</Text> },
-    bankName: { title: <Space size={6}><BankOutlined /><span>Bank adı</span></Space>, key: 'bankName', width: 190, fixed: 'right', render: (_, item) => banks.find((bank) => bank.id === item.formValues?.bankAccounts?.[0]?.bankId)?.name ?? <Text type="secondary">—</Text> },
-    iban: { title: 'IBAN / Hesab nömrəsi', key: 'iban', width: 190, render: (_, item) => item.formValues?.bankAccounts?.[0]?.iban || <Text type="secondary">—</Text> },
-    notes: { title: 'Qeyd', key: 'notes', width: 200, ellipsis: true, render: (_, item) => item.formValues?.notes || <Text type="secondary">—</Text> },
-    createdAt: { title: 'Yaradılma tarixi', dataIndex: 'createdAt', key: 'createdAt', width: 145 },
-    updatedAt: { title: 'Son dəyişiklik tarixi', dataIndex: 'updatedAt', key: 'updatedAt', width: 165 },
-    actions: { title: 'Əməliyyatlar', key: 'actions', width: 80, fixed: 'right', render: (_, item) => <Tooltip title="Redaktə et"><Button type="text" icon={<EditOutlined />} aria-label={`${item.name} məlumatlarını redaktə et`} onClick={() => openEditDrawer(item)} /></Tooltip> },
+    contact: { dataIndex: 'contact', key: 'contact', width: 190, render: (contact: string) => <Space size={6}><UserOutlined /><span>{contact}</span></Space> },
+    role: { dataIndex: 'role', key: 'role', width: 165, render: (value: Counterparty['role']) => <Tag color={roleColors[value]} icon={<SwapOutlined />}>{roleLabels[value]}</Tag> },
+    legalStatus: { dataIndex: 'legalStatus', key: 'legalStatus', width: 180, render: (value: Counterparty['legalStatus']) => <Tag color={legalColors[value]} icon={<ShopOutlined />}>{legalLabels[value]}</Tag> },
+    taxId: { key: 'taxId', width: 150, fixed: 'left', render: (_, item) => item.formValues?.taxId || <Text type="secondary">—</Text> },
+    country: { key: 'country', width: 150, render: (_, item) => item.formValues?.country ? `${countryFlag(item.formValues.country)} ${countries.getName(item.formValues.country, 'az') ?? item.formValues.country}` : <Text type="secondary">—</Text> },
+    phone: { key: 'phone', width: 140, render: (_, item) => item.formValues?.phone ? `${item.formValues.phoneCountryCode?.split(':')[1] ?? ''} ${item.formValues.phone}` : <Text type="secondary">—</Text> },
+    email: { key: 'email', width: 190, render: (_, item) => item.formValues?.email || <Text type="secondary">—</Text> },
+    status: { key: 'status', width: 110, fixed: 'right', render: (_, item) => <Tag color={item.formValues?.status === 'inactive' ? 'default' : 'success'}>{item.formValues?.status === 'inactive' ? 'Passiv' : 'Aktiv'}</Tag> },
+    taxRegime: { key: 'taxRegime', width: 145, render: (_, item) => item.formValues?.taxRegime === 'VAT payer' ? 'ƏDV ödəyicisi' : item.formValues?.taxRegime === 'Not a VAT payer' ? 'ƏDV ödəyicisi deyil' : <Text type="secondary">—</Text> },
+    shortName: { key: 'shortName', width: 150, render: (_, item) => item.formValues?.shortName || <Text type="secondary">—</Text> },
+    city: { key: 'city', width: 140, render: (_, item) => item.formValues?.city || <Text type="secondary">—</Text> },
+    position: { key: 'position', width: 200, render: (_, item) => item.formValues?.position || <Text type="secondary">—</Text> },
+    address: { key: 'address', width: 220, ellipsis: true, render: (_, item) => item.formValues?.address || <Text type="secondary">—</Text> },
+    bankName: { key: 'bankName', width: 190, fixed: 'right', render: (_, item) => banks.find((bank) => bank.id === item.formValues?.bankAccounts?.[0]?.bankId)?.name ?? <Text type="secondary">—</Text> },
+    iban: { key: 'iban', width: 190, render: (_, item) => item.formValues?.bankAccounts?.[0]?.iban || <Text type="secondary">—</Text> },
+    notes: { key: 'notes', width: 200, ellipsis: true, render: (_, item) => item.formValues?.notes || <Text type="secondary">—</Text> },
+    createdAt: { dataIndex: 'createdAt', key: 'createdAt', width: 145 },
+    updatedAt: { dataIndex: 'updatedAt', key: 'updatedAt', width: 165 },
+    actions: { key: 'actions', width: 120, fixed: 'right', render: (_, item) => <Tooltip title="Redaktə et"><Button type="text" icon={<EditOutlined />} aria-label={`${item.name} məlumatlarını redaktə et`} onClick={() => openEditDrawer(item)} /></Tooltip> },
   }
 
   const columns = Object.entries(columnDefinitions).map(([key, definition]) => ({

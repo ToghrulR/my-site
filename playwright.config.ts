@@ -32,7 +32,7 @@ export default defineConfig({
     use: { viewport, hasTouch: viewport.width < 992, isMobile: viewport.width < 768 },
   })),
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5174 --strictPort',
+    command: 'npm run dev -- --host 127.0.0.1 --port 5174 --strictPort --base /',
     url: 'http://127.0.0.1:5174',
     reuseExistingServer: true,
   },

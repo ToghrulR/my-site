@@ -1,0 +1,1683 @@
+/* FinSoft mobile app (iOS / Android). Everything is scoped to .fs-mobile so the web UI is unaffected. */
+
+.fs-mobile {
+  --fsm-safe-top: 0px;
+  --fsm-safe-bottom: 0px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fsm-bg);
+  color: var(--fsm-text);
+  /* Creates a containing block so drawers, popups and messages stay inside the app (also inside the web preview frame). */
+  transform: translateZ(0);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+}
+
+.fs-mobile.is-ios {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  --fsm-tabbar-height: calc(49px + var(--fsm-safe-bottom));
+}
+
+.fs-mobile.is-android {
+  font-family: Roboto, 'Google Sans', 'Noto Sans', system-ui, sans-serif;
+  --fsm-tabbar-height: calc(80px + var(--fsm-safe-bottom));
+}
+
+/* Capacitor injects --safe-area-inset-* on Android; iOS WebKit exposes env() with viewport-fit=cover. */
+.fs-mobile.is-native {
+  --fsm-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --fsm-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
+.fs-mobile.is-preview.is-ios {
+  --fsm-safe-top: 54px;
+  --fsm-safe-bottom: 34px;
+}
+
+.fs-mobile.is-preview.is-android {
+  --fsm-safe-top: 36px;
+  --fsm-safe-bottom: 20px;
+}
+
+.fs-mobile button {
+  font-family: inherit;
+}
+
+/* Phones use overlay scrollbars; hide desktop scrollbars inside the web preview frame. */
+.fs-mobile.is-preview * {
+  scrollbar-width: none;
+}
+
+.fs-mobile.is-preview *::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Tabs ---------- */
+
+.fsm-tabs {
+  position: absolute;
+  inset: 0 0 var(--fsm-tabbar-height);
+}
+
+.fsm-tab-panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+.fsm-tab-panel[hidden] {
+  display: none;
+}
+
+.fsm-tabbar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  height: var(--fsm-tabbar-height);
+  padding-bottom: var(--fsm-safe-bottom);
+  background: var(--fsm-bar);
+}
+
+.fsm-tab-button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fsm-text-secondary);
+  cursor: pointer;
+}
+
+.fsm-tab-button:focus-visible {
+  outline: 2px solid var(--fsm-primary);
+  outline-offset: -4px;
+}
+
+.fsm-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-ios .fsm-tabbar {
+  border-top: 0.5px solid var(--fsm-separator);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.is-ios .fsm-tab-button {
+  justify-content: flex-start;
+  gap: 2px;
+  padding-top: 7px;
+}
+
+.is-ios .fsm-tab-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.is-ios .fsm-tab-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+.is-ios .fsm-tab-button.is-active {
+  color: var(--fsm-primary);
+}
+
+.is-android .fsm-tab-button {
+  justify-content: center;
+  gap: 4px;
+}
+
+.is-android .fsm-tab-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 32px;
+  border-radius: 16px;
+  font-size: 22px;
+  transition: background-color 0.2s ease;
+}
+
+.is-android .fsm-tab-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+
+.is-android .fsm-tab-button.is-active {
+  color: var(--fsm-text);
+}
+
+.is-android .fsm-tab-button.is-active .fsm-tab-icon {
+  background: var(--fsm-indicator);
+  color: var(--fsm-on-primary-container);
+}
+
+.is-android .fsm-tab-button.is-active .fsm-tab-label {
+  font-weight: 700;
+}
+
+/* ---------- Screens ---------- */
+
+.fsm-screen {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--fsm-bg);
+}
+
+.fsm-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.is-android .fsm-screen.has-fab .fsm-scroll {
+  padding-bottom: 96px;
+}
+
+.fsm-content {
+  min-width: 0;
+}
+
+.fsm-navbar {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: calc(44px + var(--fsm-safe-top));
+  padding: var(--fsm-safe-top) 8px 0;
+  border-bottom: 0.5px solid transparent;
+  background: var(--fsm-bg);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.fsm-navbar.is-scrolled {
+  border-bottom-color: var(--fsm-separator);
+  background: var(--fsm-bar);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.fsm-navbar-leading {
+  min-width: 0;
+}
+
+.fs-mobile .fsm-navbar-title {
+  max-width: 220px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fsm-text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.fsm-navbar-title.is-hidden {
+  opacity: 0;
+}
+
+.fsm-navbar-trailing {
+  min-width: 0;
+}
+
+.fs-mobile .fsm-nav-back.ant-btn {
+  max-width: 100%;
+  padding: 0 4px;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.fs-mobile .fsm-nav-back.ant-btn > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-mobile .fsm-nav-back .anticon {
+  font-size: 20px;
+}
+
+.fs-mobile .fsm-nav-text.ant-btn {
+  padding: 0 8px;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.fs-mobile .fsm-bar-icon.ant-btn {
+  width: 44px;
+  height: 44px;
+  color: var(--fsm-primary);
+  font-size: 22px;
+}
+
+.is-android .fsm-bar-icon.ant-btn {
+  width: 48px;
+  height: 48px;
+  color: var(--fsm-text);
+}
+
+.fs-mobile .fsm-large-title {
+  margin: 0;
+  padding: 2px 16px 8px;
+  color: var(--fsm-text);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 41px;
+  letter-spacing: 0.37px;
+}
+
+.fsm-appbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: calc(64px + var(--fsm-safe-top));
+  padding: var(--fsm-safe-top) 4px 0 16px;
+  background: var(--fsm-bg);
+  transition: background-color 0.2s ease;
+}
+
+.fsm-appbar.has-back {
+  padding-left: 4px;
+}
+
+.fsm-appbar.is-scrolled {
+  background: var(--fsm-surface-high);
+}
+
+.fs-mobile .fsm-appbar-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--fsm-text);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+}
+
+.fsm-toolbar {
+  padding: 0 16px 16px;
+}
+
+.fs-mobile .fsm-fab.ant-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  height: 56px;
+  min-width: 56px;
+  padding: 0 20px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 4px 8px 3px rgb(0 0 0 / 15%), 0 1px 3px rgb(0 0 0 / 30%);
+  transition: padding 0.2s ease;
+}
+
+.fs-mobile .fsm-fab .anticon {
+  font-size: 22px;
+}
+
+.fsm-fab-label {
+  max-width: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.2s ease, opacity 0.2s ease;
+}
+
+.fs-mobile .fsm-fab.is-compact.ant-btn {
+  width: 56px;
+  padding: 0;
+}
+
+.fsm-fab.is-compact .fsm-fab-label {
+  max-width: 0;
+  opacity: 0;
+}
+
+/* ---------- Search, filters, section switchers ---------- */
+
+.fs-mobile .fsm-search.ant-input-affix-wrapper {
+  border: 0;
+  background: var(--fsm-fill);
+  box-shadow: none;
+}
+
+.is-ios .fsm-search.ant-input-affix-wrapper {
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.is-android .fsm-search.ant-input-affix-wrapper {
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 28px;
+  background: var(--fsm-surface-high);
+  font-size: 16px;
+}
+
+.fs-mobile .fsm-search .ant-input-prefix {
+  margin-inline-end: 8px;
+  color: var(--fsm-text-secondary);
+  font-size: 17px;
+}
+
+.fs-mobile .fsm-search .ant-input {
+  background: transparent;
+}
+
+.fsm-chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fsm-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.fs-mobile .fsm-chip.ant-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--fsm-separator);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fsm-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fs-mobile .fsm-chip.ant-tag-checkable-checked {
+  border-color: transparent;
+  background: var(--fsm-indicator);
+  color: var(--fsm-on-primary-container);
+}
+
+.fs-mobile .fsm-chip.ant-tag-checkable-checked::before {
+  content: '✓';
+  content: '✓' / '';
+  margin-inline-end: 6px;
+}
+
+.is-ios .fsm-segmented .ant-segmented-item-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.is-ios .fsm-segmented .ant-segmented-item-selected .ant-segmented-item-label {
+  font-weight: 600;
+}
+
+.fsm-sheet-switcher {
+  flex: none;
+  padding: 8px 16px 12px;
+}
+
+.is-android .fsm-sheet-switcher {
+  padding: 0;
+}
+
+.fs-mobile .fsm-section-tabs.ant-tabs > .ant-tabs-nav {
+  margin: 0;
+}
+
+.fs-mobile .fsm-section-tabs .ant-tabs-nav-list {
+  width: 100%;
+}
+
+.fs-mobile .fsm-section-tabs .ant-tabs-tab {
+  flex: 1;
+  justify-content: center;
+  padding: 14px 8px;
+  font-weight: 500;
+}
+
+.fs-mobile .fsm-section-tabs .ant-tabs-ink-bar {
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+}
+
+.fs-mobile .fsm-section-tabs .ant-tabs-content-holder {
+  display: none;
+}
+
+/* ---------- Groups and rows ---------- */
+
+.fsm-group,
+.fsm-form-group {
+  margin: 0 16px 24px;
+}
+
+.fs-mobile .fsm-group-title {
+  display: block;
+  color: var(--fsm-text-secondary);
+}
+
+.is-ios .fsm-group-title {
+  padding: 0 16px 6px;
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  text-transform: uppercase;
+}
+
+.is-android .fsm-group-title {
+  padding: 4px 16px 8px;
+  color: var(--fsm-primary);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+.fsm-group-body,
+.fsm-form-group-body {
+  overflow: hidden;
+  background: var(--fsm-surface);
+}
+
+.is-ios .fsm-group-body,
+.is-ios .fsm-form-group-body {
+  border-radius: 10px;
+}
+
+.is-android .fsm-group-body,
+.is-android .fsm-form-group-body {
+  border-radius: 16px;
+}
+
+.is-android.is-dark .fsm-group-body,
+.is-android.is-dark .fsm-form-group-body {
+  border: 1px solid var(--fsm-separator);
+}
+
+.fs-mobile .fsm-group-footer {
+  display: block;
+  padding: 6px 16px 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.fsm-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.is-android .fsm-row {
+  gap: 16px;
+  min-height: 56px;
+  padding: 12px 16px;
+}
+
+.fsm-row.is-interactive {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.is-ios .fsm-row.is-interactive:active {
+  background: var(--fsm-fill);
+}
+
+.is-android .fsm-row.is-interactive:active {
+  background: color-mix(in srgb, var(--fsm-text) 10%, transparent);
+}
+
+.fsm-row.is-interactive:focus-visible {
+  outline: 2px solid var(--fsm-primary);
+  outline-offset: -2px;
+}
+
+/* iOS inset separators between rows */
+.is-ios .fsm-group-body > .fsm-row + .fsm-row::before,
+.is-ios .fsm-form-group-body > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  border-top: 0.5px solid var(--fsm-separator);
+}
+
+.is-ios .fsm-group-body > .fsm-row + .fsm-row.has-icon::before {
+  left: 58px;
+}
+
+.is-ios .fsm-group-body > .fsm-row + .fsm-row.has-avatar::before {
+  left: 68px;
+}
+
+.is-ios .fsm-form-group-body > * {
+  position: relative;
+}
+
+.fsm-row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fs-mobile .fsm-row-title {
+  color: var(--fsm-text);
+  line-height: 22px;
+}
+
+.is-ios .fsm-row-title {
+  font-size: 17px;
+  letter-spacing: -0.41px;
+}
+
+.is-android .fsm-row-title {
+  font-size: 16px;
+  letter-spacing: 0.15px;
+}
+
+.fs-mobile .fsm-row-title.is-danger {
+  color: var(--ant-color-error, #ff3b30);
+}
+
+.fs-mobile .fsm-row-subtitle {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-android .fsm-row-subtitle {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.fsm-row-trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: 50%;
+  color: var(--fsm-text-secondary);
+}
+
+.fs-mobile .fsm-row-trailing .ant-tag {
+  margin: 0;
+}
+
+.fsm-row-chevron {
+  flex: none;
+  color: var(--fsm-text-tertiary);
+  font-size: 13px;
+}
+
+.fs-mobile .fsm-check {
+  color: var(--fsm-primary);
+  font-size: 17px;
+}
+
+.fs-mobile .fsm-amount {
+  white-space: nowrap;
+}
+
+/* Leading icons: iOS settings-style squares / Material 3 tonal circles */
+.fsm-row-icon,
+.fsm-hero-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  font-weight: 600;
+}
+
+.is-ios .fsm-row-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.is-ios .fsm-row-icon.is-round {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 15px;
+}
+
+.is-android .fsm-row-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.is-android .fsm-row-icon.is-round {
+  font-size: 15px;
+}
+
+.fsm-hero-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  font-size: 28px;
+}
+
+.is-ios .fsm-hero-icon {
+  color: #ffffff;
+}
+
+.is-ios .is-blue { background: #2563eb; }
+.is-ios .is-green { background: #34c759; }
+.is-ios .is-purple { background: #af52de; }
+.is-ios .is-orange { background: #ff9500; }
+.is-ios .is-cyan { background: #32ade6; }
+.is-ios .is-red { background: #ff3b30; }
+.is-ios .is-gray { background: #8e8e93; }
+
+.is-ios.is-dark .is-blue { background: #1967ff; }
+.is-ios.is-dark .is-green { background: #30d158; }
+.is-ios.is-dark .is-purple { background: #bf5af2; }
+.is-ios.is-dark .is-orange { background: #ff9f0a; }
+.is-ios.is-dark .is-cyan { background: #3b9fd6; }
+.is-ios.is-dark .is-red { background: #ff453a; }
+
+.is-android .is-blue { background: #dbe1ff; color: #00174b; }
+.is-android .is-green { background: #c8f0d4; color: #00391c; }
+.is-android .is-purple { background: #eddcff; color: #2b0052; }
+.is-android .is-orange { background: #ffdcc2; color: #2e1500; }
+.is-android .is-cyan { background: #c4eeff; color: #001f29; }
+.is-android .is-red { background: #ffdad6; color: #410002; }
+.is-android .is-gray { background: #e2e2e9; color: #44464f; }
+
+.is-android.is-dark .is-blue { background: #1a2c5c; color: #dbe1ff; }
+.is-android.is-dark .is-green { background: #0f3d26; color: #b4f1cb; }
+.is-android.is-dark .is-purple { background: #3a2558; color: #eddcff; }
+.is-android.is-dark .is-orange { background: #4a2a0d; color: #ffdcc2; }
+.is-android.is-dark .is-cyan { background: #0b3a4a; color: #c4eeff; }
+.is-android.is-dark .is-red { background: #5c1712; color: #ffdad6; }
+.is-android.is-dark .is-gray { background: #26304a; color: #c4c6d0; }
+
+/* ---------- Detail screens ---------- */
+
+.fsm-hero {
+  padding: 8px 24px 20px;
+  text-align: center;
+}
+
+.fs-mobile .fsm-hero-title {
+  margin: 4px 0 0;
+  color: var(--fsm-text);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+  overflow-wrap: anywhere;
+}
+
+.is-android .fsm-hero-title {
+  font-weight: 400;
+}
+
+.fs-mobile .fsm-hero-subtitle {
+  font-size: 15px;
+}
+
+.fs-mobile .fsm-hero .ant-tag {
+  margin: 0;
+}
+
+.fsm-quick-actions {
+  margin: 0 16px 24px;
+}
+
+.fs-mobile .fsm-quick-action.ant-btn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  height: 60px;
+  border: 0;
+  background: var(--fsm-surface);
+  color: var(--fsm-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.is-ios .fsm-quick-action.ant-btn {
+  border-radius: 10px;
+}
+
+.is-android .fsm-quick-action.ant-btn {
+  border-radius: 16px;
+  background: var(--fsm-primary-container);
+  color: var(--fsm-on-primary-container);
+}
+
+.fs-mobile .fsm-quick-action .anticon {
+  font-size: 20px;
+}
+
+.fs-mobile .fsm-detail-label {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.fs-mobile .fsm-detail-value {
+  color: var(--fsm-text);
+  font-size: 16px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.is-ios .fsm-detail-value {
+  font-size: 17px;
+}
+
+.fs-mobile .fsm-detail-value.ant-typography-secondary {
+  color: var(--fsm-text-tertiary);
+}
+
+.fs-mobile .fsm-detail-hint {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fsm-mono {
+  font-family: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, monospace;
+  font-size: 0.92em;
+  letter-spacing: 0.2px;
+}
+
+.fs-mobile .fsm-option-hint {
+  font-size: 12px;
+}
+
+.fsm-empty {
+  margin: 32px 16px;
+}
+
+.fs-mobile .fsm-load-more.ant-btn {
+  width: calc(100% - 32px);
+  margin: -8px 16px 24px;
+}
+
+.fsm-stat-scroller {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.fsm-stat-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.fs-mobile .fsm-stat-card.ant-card {
+  flex: none;
+  width: 168px;
+  border: 0;
+  scroll-snap-align: start;
+}
+
+.is-android.is-dark .fsm-stat-card.ant-card {
+  border: 1px solid var(--fsm-separator);
+}
+
+.fs-mobile .fsm-stat-label {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fs-mobile .fsm-stat-value {
+  color: var(--fsm-text);
+  font-size: 20px;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-mobile .fsm-stat-period {
+  font-size: 11px;
+}
+
+/* ---------- Layers (Ant Design Drawer) ---------- */
+
+.fsm-layer .ant-drawer-section {
+  background: var(--fsm-bg);
+}
+
+.fsm-layer .ant-drawer-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fsm-layer--choice .ant-drawer-body {
+  overflow: visible;
+}
+
+.fsm-layer--sheet.is-ios .ant-drawer-section {
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+
+.fsm-layer--choice.is-ios .ant-drawer-section {
+  background: transparent;
+  box-shadow: none;
+}
+
+.fsm-layer--choice.is-android .ant-drawer-section {
+  border-radius: 28px 28px 0 0;
+  background: var(--fsm-surface-high);
+}
+
+.fsm-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fsm-sheet-header {
+  position: relative;
+  flex: none;
+  background: var(--fsm-bg);
+}
+
+.is-android .fsm-sheet-header {
+  padding-top: var(--fsm-safe-top);
+}
+
+.fsm-grabber {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--fsm-text-tertiary);
+  transform: translateX(-50%);
+}
+
+.fsm-sheet-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: 56px;
+  padding: 0 8px;
+}
+
+.is-android .fsm-sheet-bar {
+  display: flex;
+  gap: 4px;
+  height: 64px;
+  padding: 0 16px 0 4px;
+}
+
+.fs-mobile .fsm-sheet-title {
+  max-width: 236px;
+  margin: 0;
+  color: var(--fsm-text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.is-android .fsm-sheet-title {
+  flex: 1;
+  max-width: none;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+  text-align: start;
+}
+
+.fs-mobile .fsm-sheet-cancel.ant-btn {
+  justify-self: start;
+  padding: 0 8px;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.fsm-sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 0 calc(24px + var(--fsm-safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fsm-sheet-body.is-above-footer {
+  padding-bottom: 24px;
+}
+
+/* Fixed footer keeps the primary action in thumb reach (FinSoft drawers use the same fixed-footer pattern). */
+.fsm-sheet-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px calc(12px + var(--fsm-safe-bottom));
+  border-top: 0.5px solid var(--fsm-separator);
+  background: var(--fsm-bar);
+}
+
+.is-ios .fsm-sheet-footer {
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.is-android .fsm-sheet-footer {
+  border-top: 0;
+  background: var(--fsm-surface-high);
+}
+
+.fs-mobile .fsm-sheet-submit.ant-btn {
+  flex: none;
+  min-width: 148px;
+  height: 50px;
+  font-size: 17px;
+}
+
+.is-android .fsm-sheet-submit.ant-btn {
+  height: 48px;
+  font-size: 15px;
+}
+
+.fs-mobile .fsm-sheet-submit.ant-btn-block {
+  flex: 1;
+}
+
+.fsm-sheet-summary {
+  flex: 1;
+  min-width: 0;
+}
+
+.fs-mobile .fsm-summary-label {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fs-mobile .fsm-summary-value {
+  overflow: hidden;
+  color: var(--fsm-text);
+  font-size: 18px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fsm-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px calc(8px + var(--fsm-safe-bottom));
+}
+
+.is-android .fsm-choice {
+  padding: 0 0 calc(16px + var(--fsm-safe-bottom));
+}
+
+.fsm-drag-handle {
+  width: 32px;
+  height: 4px;
+  margin: 22px auto 8px;
+  border-radius: 2px;
+  background: var(--fsm-text-tertiary);
+}
+
+.fs-mobile .fsm-choice-title {
+  display: block;
+  padding: 14px 16px;
+  color: var(--fsm-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.is-android .fsm-choice-title {
+  padding: 0 24px 8px;
+  color: var(--fsm-text);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: start;
+}
+
+.is-ios .fsm-choice-card {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--fsm-surface-high);
+}
+
+.is-ios .fsm-choice-options .fsm-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-top: 0.5px solid var(--fsm-separator);
+}
+
+.is-android .fsm-choice .fsm-row {
+  padding: 12px 24px;
+}
+
+.fs-mobile .fsm-choice-cancel.ant-btn {
+  height: 56px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fsm-surface-high);
+  color: var(--fsm-primary);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* ---------- Forms ---------- */
+
+.fs-mobile .fsm-form .ant-form-item {
+  margin: 0;
+  padding: 8px 16px;
+}
+
+.fs-mobile .fsm-form .ant-form-item-label {
+  padding-bottom: 4px;
+}
+
+.fs-mobile .fsm-form .ant-form-item-label > label {
+  color: var(--fsm-text-secondary);
+  font-size: 13px;
+}
+
+.is-android .fsm-form .ant-form-item-label > label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+
+.fsm-form-group-body {
+  padding: 4px 0;
+}
+
+.fsm-form-group-body > .fsm-row,
+.fsm-form-group-body > .fsm-inline-row {
+  padding: 10px 16px;
+}
+
+.fs-mobile .fsm-form .ant-input-number,
+.fsm-full {
+  width: 100%;
+}
+
+.fs-mobile .fsm-phone-code {
+  width: 112px;
+  flex: none;
+}
+
+.fs-mobile .fsm-field-hint {
+  display: block;
+  padding: 0 16px 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fsm-inline-row {
+  min-height: 44px;
+}
+
+.fs-mobile .fsm-inline-row .ant-typography {
+  color: var(--fsm-text);
+  font-size: 16px;
+}
+
+.fsm-readonly-grid {
+  margin: 4px 16px 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--fsm-fill);
+}
+
+.fsm-readonly-grid .fsm-row {
+  min-height: 0;
+  padding: 8px 12px;
+}
+
+.fs-mobile .fsm-add-button.ant-btn,
+.fs-mobile .fsm-danger-button.ant-btn {
+  width: calc(100% - 32px);
+  margin: 0 16px 24px;
+}
+
+.fsm-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+.fsm-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--fsm-fill);
+}
+
+.is-android .fsm-total {
+  border-radius: 12px;
+}
+
+.fsm-total.is-primary {
+  background: var(--fsm-primary-container);
+}
+
+.fs-mobile .fsm-total-label {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fs-mobile .fsm-total-value {
+  color: var(--fsm-text);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.fs-mobile .fsm-total.is-primary .fsm-total-value {
+  color: var(--fsm-on-primary-container);
+}
+
+.fsm-balance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+.fsm-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--fsm-separator);
+  border-radius: 10px;
+}
+
+.fs-mobile .fsm-balance .ant-typography {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-mobile .fsm-balance-title.ant-typography {
+  color: var(--fsm-text);
+}
+
+.fsm-distribution {
+  padding: 8px 16px;
+}
+
+.fs-mobile .fsm-distribution-card.ant-card {
+  background: var(--fsm-bg);
+}
+
+.fs-mobile .fsm-distribution-card .ant-card-body {
+  padding: 0 0 8px;
+}
+
+.fs-mobile .fsm-distribution-card .ant-form-item {
+  padding: 8px 12px;
+}
+
+.fs-mobile .fsm-distribution-card .fsm-field-hint {
+  padding: 0 12px;
+}
+
+.fsm-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Pickers, gestures and quick actions ---------- */
+
+.fsm-swipe-host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fs-mobile .fsm-picker,
+.fs-mobile .fsm-picker input {
+  cursor: pointer;
+  caret-color: transparent;
+}
+
+.fs-mobile .fsm-picker input {
+  text-overflow: ellipsis;
+}
+
+.fs-mobile .fsm-picker-arrow {
+  color: var(--fsm-text-tertiary);
+  font-size: 12px;
+}
+
+.fs-mobile .fsm-segmented-field.ant-segmented {
+  width: 100%;
+}
+
+.is-ios .fsm-segmented-field.ant-segmented {
+  padding: 2px;
+}
+
+.is-ios .fsm-segmented-field .ant-segmented-item-label {
+  min-height: 36px;
+  line-height: 36px;
+}
+
+/* Material 3 segmented buttons: outlined, fully rounded, with a tonal selected segment. */
+.is-android .fsm-segmented-field.ant-segmented {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--fsm-text-tertiary);
+  border-radius: 20px;
+}
+
+.is-android .fsm-segmented-field .ant-segmented-item {
+  border-radius: 0;
+}
+
+.is-android .fsm-segmented-field .ant-segmented-item + .ant-segmented-item {
+  border-inline-start: 1px solid var(--fsm-text-tertiary);
+}
+
+.is-android .fsm-segmented-field .ant-segmented-item-label {
+  min-height: 40px;
+  line-height: 40px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.is-android .fsm-segmented-field .ant-segmented-thumb {
+  border-radius: 0;
+}
+
+.fs-mobile .fsm-amount-input.ant-input-number,
+.fs-mobile .fsm-amount-input .ant-input-number-input {
+  height: 60px;
+}
+
+.fs-mobile .fsm-amount-input .ant-input-number-input {
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+}
+
+.fs-mobile .fsm-copy-button.ant-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--fsm-primary);
+  font-size: 18px;
+}
+
+.fsm-row.is-muted .fsm-row-icon {
+  opacity: 0.45;
+}
+
+.fsm-chip-count {
+  margin-inline-start: 2px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+.fsm-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fs-mobile .fsm-section-error {
+  color: var(--ant-color-error);
+  font-size: 13px;
+}
+
+.fsm-stat-button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fsm-stat-button:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--fsm-primary);
+  outline-offset: 4px;
+}
+
+.fs-mobile .fsm-stat-card.is-active.ant-card {
+  box-shadow: inset 0 0 0 2px var(--fsm-primary);
+}
+
+.fs-mobile .fsm-empty .ant-empty-footer {
+  margin-top: 16px;
+}
+
+/* Collapsible form groups (progressive disclosure for optional, inherited settings) */
+.fs-mobile .fsm-collapse.ant-collapse {
+  overflow: hidden;
+  background: var(--fsm-surface);
+}
+
+.is-ios .fsm-collapse.ant-collapse {
+  border-radius: 10px;
+}
+
+.is-android .fsm-collapse.ant-collapse {
+  border-radius: 16px;
+}
+
+.is-android.is-dark .fsm-collapse.ant-collapse {
+  border: 1px solid var(--fsm-separator);
+}
+
+.fs-mobile .fsm-collapse > .ant-collapse-item > .ant-collapse-header {
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 16px;
+}
+
+.fs-mobile .fsm-collapse .ant-collapse-content-box {
+  padding: 0 !important;
+}
+
+.fs-mobile .fsm-collapse .fsm-form-group-body {
+  border-top: 0.5px solid var(--fsm-separator);
+  border-radius: 0;
+}
+
+.fsm-collapse-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fs-mobile .fsm-collapse-title {
+  color: var(--fsm-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fs-mobile .fsm-collapse-summary {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ---------- Feedback ---------- */
+
+/* Feedback sits above the tab bar and the form footer so it never covers navigation or save actions. */
+.fs-mobile .ant-message {
+  position: absolute;
+  top: auto !important;
+  bottom: calc(var(--fsm-safe-bottom) + 124px);
+}
+
+.fs-mobile .ant-message-notice {
+  max-width: calc(100% - 32px);
+  border-radius: 12px;
+}
+
+.fs-mobile.is-android .ant-message-notice {
+  border-radius: 4px;
+  text-align: start;
+}
+
+.fs-mobile .fsm-dialog {
+  max-width: calc(100% - 48px);
+}
+
+.fs-mobile.is-ios .fsm-dialog .ant-modal-confirm-body {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.fs-mobile.is-ios .fsm-dialog .ant-modal-confirm-body > .anticon {
+  display: none;
+}
+
+.fs-mobile.is-ios .fsm-dialog .ant-modal-confirm-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.fs-mobile.is-ios .fsm-dialog .ant-modal-confirm-btns .ant-btn {
+  flex: 1;
+  margin: 0;
+}
+
+/* ---------- Native shell ---------- */
+
+html.fsm-native,
+html.fsm-native body,
+html.fsm-native #root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-mobile *,
+  .fs-mobile *::before,
+  .fs-mobile *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Web preview (sidebar: Mobile App) ---------- */
+
+.mobile-preview-page {
+  padding-block: 4px 24px;
+}
+
+.mobile-device {
+  position: relative;
+  flex: none;
+  width: min(100%, 414px);
+  height: clamp(640px, calc(100dvh - 140px), 880px);
+  padding: 12px;
+  background: #1f2023;
+  box-shadow: 0 0 0 2px #3a3b3f, 0 24px 60px rgb(15 23 42 / 28%);
+}
+
+.mobile-device--ios {
+  border-radius: 56px;
+}
+
+.mobile-device--android {
+  border-radius: 40px;
+  background: #16171a;
+}
+
+.mobile-device-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #000000;
+}
+
+.mobile-device--ios .mobile-device-screen {
+  border-radius: 44px;
+}
+
+.mobile-device--android .mobile-device-screen {
+  border-radius: 28px;
+}
+
+.mobile-device-status {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-device--ios .mobile-device-status {
+  height: 54px;
+  padding: 4px 30px 0 44px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mobile-device--android .mobile-device-status {
+  height: 36px;
+  padding: 0 24px;
+  font-family: Roboto, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mobile-device-status.is-light {
+  color: #000000;
+}
+
+.mobile-device-status.is-dark {
+  color: #ffffff;
+}
+
+.mobile-device-battery {
+  position: relative;
+  display: inline-block;
+  width: 25px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.9;
+}
+
+.mobile-device-battery::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px 5px 1.5px 1.5px;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+
+.mobile-device-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  z-index: 21;
+  width: 122px;
+  height: 35px;
+  border-radius: 20px;
+  background: #000000;
+  transform: translateX(-50%);
+}
+
+.mobile-device-camera {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 21;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #000000;
+  transform: translateX(-50%);
+}
+
+.mobile-device-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  z-index: 20;
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.mobile-device--android .mobile-device-home {
+  width: 108px;
+  height: 4px;
+}
+
+.mobile-device-home.is-light {
+  background: #000000;
+}
+
+.mobile-device-home.is-dark {
+  background: #ffffff;
+}
+
+.mobile-preview-info {
+  width: min(100%, 400px);
+}
+
+.mobile-preview-check {
+  color: var(--ant-color-success);
+}
+
+@media (max-width: 480px) {
+  .mobile-device {
+    height: calc(100dvh - 120px);
+    padding: 6px;
+    border-radius: 32px;
+  }
+
+  .mobile-device .mobile-device-screen {
+    border-radius: 26px;
+  }
+}

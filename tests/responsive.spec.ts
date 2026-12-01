@@ -521,9 +521,16 @@ test('counterparty allocation can be saved in multiple-document mode', async ({ 
 test('sidebar focus, backdrop, Escape, resize and desktop collapse', async ({ page }) => {
   const width = page.viewportSize()!.width
   if (width >= 992) {
-    await page.getByRole('button', { name: 'Yan menyunu bağla' }).click()
-    await expect(page.locator('.app-sider')).toHaveClass(/ant-layout-sider-collapsed/)
-    await page.getByRole('button', { name: 'Yan menyunu aç' }).click()
+    await expect(page.locator('.header-title')).toBeVisible({ timeout: 12000 })
+    const sider = page.locator('.app-sider')
+    await page.getByRole('button', { name: 'Menyunu sabitləməni ləğv et' }).click()
+    await page.mouse.move(width - 10, 400)
+    await expect(sider).toHaveClass(/ant-layout-sider-collapsed/)
+    await sider.hover()
+    await expect(sider).not.toHaveClass(/ant-layout-sider-collapsed/)
+    await page.getByRole('button', { name: 'Menyunu sabitlə', exact: true }).click()
+    await page.mouse.move(width - 10, 400)
+    await expect(sider).not.toHaveClass(/ant-layout-sider-collapsed/)
     await pageFits(page)
     return
   }

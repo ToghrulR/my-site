@@ -7,11 +7,21 @@
     "test:responsive": "playwright test",
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "dev:mobile": "vite --mode mobile",
+    "build:mobile": "tsc -b && vite build --mode mobile && cap sync",
+    "open:android": "cap open android",
+    "open:ios": "cap open ios",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.2",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/clipboard": "^8.0.1",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.3",
     "antd": "^6.6.1",
     "i18n-iso-countries": "^7.14.0",
     "react": "^19.2.8",
@@ -19,6 +29,8 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.64.1",
     "@types/react": "^19.2.18",
