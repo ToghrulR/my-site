@@ -224,22 +224,6 @@ const menuItems: MenuProps['items'] = [
       },
     ],
   },
-  { type: 'divider' },
-  {
-    type: 'group',
-    label: 'MOBILE',
-    children: [
-      {
-        key: 'mobile-app',
-        icon: <MobileOutlined />,
-        label: 'Mobile App',
-        children: [
-          { key: 'mobile-android', label: 'Android version' },
-          { key: 'mobile-ios', label: 'iOS version' },
-        ],
-      },
-    ],
-  },
 ]
 
 const horizontalItems: MenuProps['items'] = (menuItems ?? []).flatMap((item) => {
@@ -448,6 +432,19 @@ export function App() {
                 <Title level={4} className="header-title">{pageTitle}</Title>
               </Flex>
               <Space className="header-actions" size={8}>
+                <Dropdown
+                  trigger={['click']}
+                  menu={{
+                    selectedKeys: selectedKey === 'mobile-android' || selectedKey === 'mobile-ios' ? [selectedKey] : [],
+                    onClick: ({ key }) => handleSelect(key),
+                    items: [
+                      { key: 'mobile-android', icon: <AndroidOutlined />, label: 'Android versiya' },
+                      { key: 'mobile-ios', icon: <AppleOutlined />, label: 'iOS versiya' },
+                    ],
+                  }}
+                >
+                  <Button icon={<MobileOutlined />}>Mobile App<DownOutlined /></Button>
+                </Dropdown>
                 <Dropdown
                   trigger={['click']}
                   menu={{
